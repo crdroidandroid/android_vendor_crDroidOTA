@@ -59,9 +59,12 @@ jobs:
             };
             const isEmpty = (v) => v === undefined || v === null || v === '';
 
-            async function repoExists(url) {
+            async function repoExists(url, expectedOwner) {
               const m = /^https:\/\/github\.com\/([^\/\s]+)\/([^\/\s#?]+?)(?:\.git)?\/?$/.exec(url);
               if (!m) return { ok: false, reason: 'not a valid GitHub repository URL (expected `https://github.com/<owner>/<repo>`)' };
+              if (expectedOwner && m[1].toLowerCase() !== expectedOwner.toLowerCase()) {
+                return { ok: false, reason: `repository must belong to the \`${expectedOwner}\` organization (got \`${m[1]}\`)` };
+              }
               try {
                 await github.rest.repos.get({ owner: m[1], repo: m[2] });
                 return { ok: true };
@@ -202,15 +205,16 @@ jobs:
                   else c(k, isUrl(o[k]), 'Must be empty or a valid URL.');
                 }
 
-                // Repo existence: [field, canBeEmpty]
-                for (const [k, canBeEmpty] of [['dt', false], ['common-dt', false], ['kernel', false]]) {
+                // Repo existence: must belong to the crdroidandroid organization
+                // [field, canBeEmpty] — dt and kernel are mandatory, common-dt may be empty
+                for (const [k, canBeEmpty] of [['dt', false], ['common-dt', true], ['kernel', false]]) {
                   if (isEmpty(o[k])) {
                     if (canBeEmpty) rec(tag, `${k} (repo exists)`, 'skip', 'Empty (allowed).');
                     else c(`${k} (repo exists)`, false, 'Mandatory, cannot be empty.');
                     continue;
                   }
                   if (!isUrl(o[k])) { c(`${k} (repo exists)`, false, 'Must be a valid URL.'); continue; }
-                  const r = await repoExists(o[k]);
+                  const r = await repoExists(o[k], 'crdroidandroid');
                   c(`${k} (repo exists)`, r.ok, `${r.reason}.`);
                 }
               }
