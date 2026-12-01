@@ -1,0 +1,306 @@
+name: Validate device PR
+
+on:
+  # pull_request_target so the token can comment on fork PRs.
+  # Safe here: PR code is never checked out or executed, files are only read as data via the API.
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate JSON + changelog
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+
+            // Branch name comes from the PR target (e.g. "17.0" or "16.0").
+            // crversion major = Android major - 4  (16.0 -> 12, 17.0 -> 13)
+            const CRVERSION_OFFSET = 4;
+            const branch = pr.base.ref;
+            if (!/^\d+\.0$/.test(branch)) {
+              core.info(`Target branch "${branch}" is not a <major>.0 release branch, skipping.`);
+              return;
+            }
+            const major = parseInt(branch, 10) - CRVERSION_OFFSET;
+            const { owner, repo } = context.repo;
+            const MARKER = '<!-- device-pr-validator -->';
+
+            const BUILD_TYPES = ['Testing', 'Alpha', 'Beta', 'Weekly', 'Monthly'];
+            const OPTIONAL_URLS = ['gapps', 'firmware', 'modem', 'bootloader', 'recovery', 'paypal', 'telegram'];
+
+            // ---- result tracking: file -> [{name, status: pass|fail|skip, msg}] ----
+            const results = {};
+            const rec = (file, name, status, msg = '') => (results[file] ||= []).push({ name, status, msg });
+            const check = (file, name, ok, msg) => rec(file, name, ok ? 'pass' : 'fail', ok ? '' : msg);
+
+            const isValidDate8 = (s) => {
+              const m = /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+              if (!m) return false;
+              const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+              return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+            };
+            const isValidDateDash = (s) => {
+              const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+              if (!m) return false;
+              const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+              return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+            };
+            const isUrl = (s) => {
+              if (typeof s !== 'string' || /\s/.test(s)) return false;
+              try { const u = new URL(s); return u.protocol === 'http:' || u.protocol === 'https:'; }
+              catch { return false; }
+            };
+            const isEmpty = (v) => v === undefined || v === null || v === '';
+
+            async function repoExists(url) {
+              const m = /^https:\/\/github\.com\/([^\/\s]+)\/([^\/\s#?]+?)(?:\.git)?\/?$/.exec(url);
+              if (!m) return { ok: false, reason: 'not a valid GitHub repository URL (expected `https://github.com/<owner>/<repo>`)' };
+              try {
+                await github.rest.repos.get({ owner: m[1], repo: m[2] });
+                return { ok: true };
+              } catch (e) {
+                if (e.status === 404) return { ok: false, reason: `repository \`${m[1]}/${m[2]}\` does not exist` };
+                return { ok: false, reason: `could not verify repository (HTTP ${e.status})` };
+              }
+            }
+
+            async function readFile(path) {
+              const res = await github.rest.repos.getContent({
+                owner: pr.head.repo.owner.login,
+                repo: pr.head.repo.name,
+                path,
+                ref: pr.head.sha,
+              });
+              return Buffer.from(res.data.content, 'base64').toString('utf8');
+            }
+
+            // ---- collect PR files ----
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner, repo, pull_number: pr.number, per_page: 100,
+            });
+            const live = files.filter(f => f.status !== 'removed').map(f => f.filename);
+            const base = (p) => p.split('/').pop();
+            const dir = (p) => (p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '');
+
+            const jsonFiles = live.filter(p => p.endsWith('.json'));
+            const changelogFiles = live.filter(p => p.endsWith('_changelog.txt'));
+
+            // Only .json and *_changelog.txt files are allowed in a device PR
+            const badFiles = live.filter(p => {
+              if (p.endsWith('.json')) return false;
+              if (p.endsWith('_changelog.txt')) return false;
+              return true;
+            });
+
+            if (jsonFiles.length === 0 && changelogFiles.length === 0 && badFiles.length === 0) {
+              core.info('No device .json or changelog in this PR, nothing to validate.');
+              return;
+            }
+
+            if (badFiles.length > 0) {
+              // Bad files present: report them and skip all other validation
+              for (const f of badFiles) {
+                const why = f.endsWith('.txt')
+                  ? 'Text files must be named `<codename>_changelog.txt`.'
+                  : 'Only `.json` and `<codename>_changelog.txt` files are allowed.';
+                check('PR', `\`${f}\``, false, why);
+              }
+              rec('PR', 'Remaining validation', 'skip', 'Skipped until the unsupported files are removed from the PR.');
+            } else {
+            // ---- filename pairing ----
+            for (const j of jsonFiles) {
+              const expected = `${dir(j) ? dir(j) + '/' : ''}${base(j).replace(/\.json$/, '')}_changelog.txt`;
+              check(j, 'Matching changelog file exists', live.includes(expected), `Missing \`${expected}\` in this PR.`);
+            }
+            // Changelogs whose JSON is missing (pairs are already covered by the check above)
+            for (const c of changelogFiles) {
+              const expected = `${dir(c) ? dir(c) + '/' : ''}${base(c).replace(/_changelog\.txt$/, '')}.json`;
+              if (!live.includes(expected)) check(c, 'Matching JSON file exists', false, `Missing \`${expected}\` in this PR.`);
+            }
+
+            // ---- JSON content ----
+            for (const path of jsonFiles) {
+              const codename = base(path).replace(/\.json$/, '');
+              let data;
+              try {
+                data = JSON.parse(await readFile(path));
+                rec(path, 'Valid JSON', 'pass');
+              } catch (e) {
+                rec(path, 'Valid JSON', 'fail', e.message);
+                continue;
+              }
+              const okStruct = data && Array.isArray(data.response) && data.response.length > 0;
+              check(path, '`response` is a non-empty array', okStruct, 'Must be a non-empty array.');
+              if (!okStruct) continue;
+
+              for (let i = 0; i < data.response.length; i++) {
+                const o = data.response[i];
+                const tag = data.response.length > 1 ? `${path} [response[${i}]]` : path;
+                const c = (name, ok, msg) => check(tag, name, ok, msg);
+
+                if (typeof o !== 'object' || o === null) { c('Entry is an object', false, 'Entry must be an object.'); continue; }
+
+                c('maintainer', typeof o.maintainer === 'string' && /^[^()\s][^()]*?(\s\([^()]+\))?$/.test(o.maintainer.trim()),
+                  'Must be `Name` or `Name (nickname)`.');
+                c('oem', typeof o.oem === 'string' && !!o.oem.trim(), 'Must be a non-empty string.');
+                c('device', typeof o.device === 'string' && !!o.device.trim(), 'Must be a non-empty string.');
+
+                // filename
+                let crversion = null;
+                if (typeof o.filename !== 'string') {
+                  c('filename', false, 'Must be a string.');
+                } else {
+                  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                  const re = new RegExp(`^crDroidAndroid-${esc(branch)}-(\\d{8})-${esc(codename)}-v(${major ?? 0}\\.\\d+)\\.zip$`);
+                  const m = re.exec(o.filename);
+                  if (!m) {
+                    c('filename', false, `Must match \`crDroidAndroid-${branch}-<YYYYMMDD>-${codename}-v${major ?? '?'}.<number>.zip\` (got \`${o.filename}\`).`);
+                  } else if (!isValidDate8(m[1])) {
+                    c('filename', false, `Date \`${m[1]}\` is not a valid YYYYMMDD date.`);
+                  } else {
+                    crversion = m[2];
+                    c('filename', true);
+                  }
+                }
+
+                // download
+                if (typeof o.filename === 'string' && major) {
+                  const expectedDl = `https://sourceforge.net/projects/crdroid/files/${codename}/${major}.x/${o.filename}/download`;
+                  c('download', o.download === expectedDl, `Must be \`${expectedDl}\`.`);
+                } else {
+                  c('download', false, 'Cannot be verified because `filename` is invalid.');
+                }
+
+                // Optional build metadata
+                c('timestamp', Number.isInteger(o.timestamp) && o.timestamp > 0, 'Must be a positive integer.');
+                c('md5', typeof o.md5 === 'string' && /^[a-fA-F0-9]{32}$/.test(o.md5), 'Must be a 32-char hex hash.');
+                c('sha256', typeof o.sha256 === 'string' && /^[a-fA-F0-9]{64}$/.test(o.sha256), 'Must be a 64-char hex hash.');
+                c('size', Number.isInteger(o.size) && o.size > 0, 'Must be a positive integer.');
+
+                if (crversion) c('version', o.version === crversion, `Must be \`${crversion}\` (from filename), got \`${o.version}\`.`);
+                else c('version', false, 'Cannot be verified because `filename` is invalid.');
+
+                // Filled at build time -> only validated when present
+                c('os_patch_level', typeof o.os_patch_level === 'string' && isValidDateDash(o.os_patch_level), 'Must be YYYY-MM-DD.');
+                c('os_sdk_level', Number.isInteger(o.os_sdk_level), 'Must be an integer.');
+
+                c('buildtype', BUILD_TYPES.includes(o.buildtype), `Must be one of: ${BUILD_TYPES.join(', ')}.`);
+
+                // URLs
+                if (isEmpty(o.forum)) c('forum', false, 'Mandatory, cannot be empty.');
+                else c('forum', isUrl(o.forum), 'Must be a valid URL.');
+
+                for (const k of OPTIONAL_URLS) {
+                  if (isEmpty(o[k])) rec(tag, k, 'skip', 'Empty (allowed).');
+                  else c(k, isUrl(o[k]), 'Must be empty or a valid URL.');
+                }
+
+                // Repo existence: [field, canBeEmpty]
+                for (const [k, canBeEmpty] of [['dt', false], ['common-dt', false], ['kernel', false]]) {
+                  if (isEmpty(o[k])) {
+                    if (canBeEmpty) rec(tag, `${k} (repo exists)`, 'skip', 'Empty (allowed).');
+                    else c(`${k} (repo exists)`, false, 'Mandatory, cannot be empty.');
+                    continue;
+                  }
+                  if (!isUrl(o[k])) { c(`${k} (repo exists)`, false, 'Must be a valid URL.'); continue; }
+                  const r = await repoExists(o[k]);
+                  c(`${k} (repo exists)`, r.ok, `${r.reason}.`);
+                }
+              }
+            }
+
+            } // end of validation (no bad files)
+
+            // ---- build report ----
+            const icon = { pass: '✅', fail: '❌', skip: '⏭️' };
+            const esc = (s) => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+            let total = { pass: 0, fail: 0, skip: 0 };
+            for (const list of Object.values(results)) for (const r of list) total[r.status]++;
+            const failed = total.fail > 0;
+
+            // Group results per device (<dir>/<codename>), so a .json and its changelog share one section
+            const devices = {};
+            for (const [tag, list] of Object.entries(results)) {
+              const entryMatch = /\s\[response\[(\d+)\]\]$/.exec(tag);
+              const file = tag.replace(/\s\[response\[\d+\]\]$/, '');
+              const key = file.replace(/_changelog\.txt$/, '').replace(/\.json$/, '');
+              const label = base(file) + (entryMatch ? ` [${entryMatch[1]}]` : '');
+              (devices[key] ||= []).push(...list.map(r => ({ ...r, file: label })));
+            }
+            const deviceNames = Object.keys(devices).sort();
+            const deviceFailed = (k) => devices[k].some(r => r.status === 'fail');
+
+            let body = `${MARKER}\n### ${failed ? '❌ PR validation failed' : '✅ PR validation passed'}\n\n`;
+            body += `**${deviceNames.length}** device(s) · **${total.pass}** passed · **${total.fail}** failed · **${total.skip}** skipped\n\n`;
+            if (deviceNames.length > 1) {
+              body += deviceNames.map(k => `- ${deviceFailed(k) ? '❌' : '✅'} \`${base(k)}\``).join('\n') + '\n\n';
+            }
+            const order = { fail: 0, pass: 1, skip: 2 };
+            for (const k of deviceNames) {
+              body += `#### ${deviceFailed(k) ? '❌' : '✅'} ${base(k)}\n\n| File | Check | Result | Details |\n|---|---|---|---|\n`;
+              // failures first, then passes, then skips (stable within each group)
+              const rows = devices[k].map((r, i) => ({ r, i })).sort((a, b) => order[a.r.status] - order[b.r.status] || a.i - b.i);
+              for (const { r } of rows) {
+                body += `| \`${esc(r.file)}\` | ${esc(r.name)} | ${icon[r.status]} | ${esc(r.msg)} |\n`;
+              }
+              body += '\n';
+            }
+            body += `_Target branch: \`${branch}\` · commit \`${pr.head.sha.slice(0, 7)}\`_`;
+
+            // ---- submit as a PR review ----
+            // Failed -> "Request changes". Passed -> plain review comment (or approval, see flag).
+            const APPROVE_ON_PASS = false;     // true needs repo setting "Allow GitHub Actions to create and approve pull requests"
+            const HIDE_ONLY_WHEN_PASSING = false; // true keeps old failure reviews visible until the PR passes
+            const BOT = 'github-actions[bot]';
+
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner, repo, pull_number: pr.number, per_page: 100,
+            });
+            const previous = reviews.filter(r =>
+              r.body && r.body.includes(MARKER) && r.user && r.user.login === BOT);
+
+            const created = await github.rest.pulls.createReview({
+              owner, repo, pull_number: pr.number,
+              commit_id: pr.head.sha,
+              event: failed ? 'REQUEST_CHANGES' : (APPROVE_ON_PASS ? 'APPROVE' : 'COMMENT'),
+              body,
+            });
+
+            for (const r of previous) {
+              if (r.id === created.data.id) continue;
+
+              // An old "Request changes" would keep blocking the PR, so dismiss it
+              if (r.state === 'CHANGES_REQUESTED') {
+                try {
+                  await github.rest.pulls.dismissReview({
+                    owner, repo, pull_number: pr.number, review_id: r.id,
+                    message: 'Superseded by a newer validation run.',
+                  });
+                } catch (e) {
+                  core.warning(`Could not dismiss review ${r.id}: ${e.message}`);
+                }
+              }
+
+              // Collapse the old report
+              if (!HIDE_ONLY_WHEN_PASSING || !failed) {
+                try {
+                  await github.graphql(
+                    `mutation($id: ID!) {
+                       minimizeComment(input: { subjectId: $id, classifier: OUTDATED }) { minimizedComment { isMinimized } }
+                     }`,
+                    { id: r.node_id }
+                  );
+                } catch (e) {
+                  core.warning(`Could not hide review ${r.id}: ${e.message}`);
+                }
+              }
+            }
+
+            if (failed) core.setFailed(`${total.fail} validation check(s) failed.`);
