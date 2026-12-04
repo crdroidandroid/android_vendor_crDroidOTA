@@ -3,6 +3,10 @@ Build type: Monthly
 Device: Samsung Galaxy A72 (a72q)
 Device maintainer: TestaMic
 
+===== 12-04-2026 =====
+- Initial crDroid 13.2 build. (Brought various fixes for system stability, memory leaks and performance improvements)
+- Fixed the Dynamic Island being cut off at the bottom.
+
 ===== 11-23-2026 =====
 - Synced with the latest sources.
 - Added new icon shape customization support in crDroid Home
@@ -63,732 +67,975 @@ Device maintainer: TestaMic
 - Initial crDroid 13.0 build.
 
 ====================
-     11-23-2026
+     12-04-2026
+====================
+
+   * device/samsung/a72q
+ae50f14 a72q: Init crDroid dependencies.
+12fb211 a72q: Leave room for the collapsed Dynamic Island
+
+   * packages/apps/LMOFreeform
+6d608b9 LMOFreeform: Use dark colors for minimized window in dark theme
+b34c7ee LMOFreeform: Hide freeform windows while recents is shown
+c2c2fc6 LMOFreeform: Animate window out when its task goes away
+0e5584c LMOFreeform: Bring touched freeform window to front
+c15edd3 LMOFreeform: Close windows into their app icon through the launcher
+4f10fa7 LMOFreeform: Animate the whole window out when closing
+bb85c91 LMOFreeform: Clear stale IME requests on freeform display focus changes
+
+   * packages/apps/Launcher3
+eab09f0 Launcher3: Keep navbar pulse in place on home
+c4eaa59 Launcher3: Report recents visibility to LMOFreeform
+c41f265 Launcher3: Close LMOFreeform windows into their icon or Dynamic Bar island
+
+   * packages/apps/Matlog
+b6ae5ec Matlog: Recreate the crash database on downgrade
+
+   * packages/services/Car
+fb30106ac car: products: Remove dead car-ui-lib-portrait-proxyplugin package references
+
+====================
+     12-03-2026
+====================
+
+   * android
+7004fbc manifest: Track RemoteKeyProvisioning module
+3525995 Merge 'lineage-24.0' into 17.0
+
+   * bootable/recovery
+497e86a Merge 'lineage-24.0' into 17.0
+
+   * build/soong
+a30ba97 Merge 'lineage-24.0' into 17.0
+
+   * device/lineage/atv
+24042ea atv: Map Freebox Pop (B16C) Free TV key to BUTTON_10
+
+   * device/lineage/sepolicy
+a15760a sepolicy: Allow the updater to publish its status to SystemUpdateManager
+1c2705b sepolicy: Let the MatLog helper read pstore
+ebab554 sepolicy: Add rules for the MatLog kernel log helper
+474140d sepolicy: Add rules for custom emoji font
+f4285a7 sepolicy: Move adb root to eng builds
+348a47f sepolicy: Address denial for setting vbmeta prop
+f39d92f sepolicy: Address sandbox denials
+417263e sepolicy: Add permissions for secure Sandbox Vault
+a171d67 sepolicy: Allow game space set thread priority
+81d9b71 sepolicy: Add support for game space
+034fd41 sepolicy: Add sandbox rules
+1840d63 sepolicy: Adding theme engine rules
+1809934 sepolicy: Add rules to allow powerhal accessing IStates AIDL
+3a4246a sepolicy: Allow systemui access to bluetooth_lea_prop
+a125524 sepolicy: Restrict build version props
+b3c18b7 sepolicy: Restrict pixel props usage
+6abc3fe sepolicy: Address denial for webview crash
+4a0051b sepolicy: Allow platform read thermal sysfs
+27e18ca sepolicy: Address CachedAppOptimizer denial
+6056450 common: Always run recovery in permissive domain
+c2dc0fc Revert "Make backuptool permissive only in non user builds"
+8d02818 common: Address denial for google services app
+6e0b9e9 common: Address launcher app denials
+4d5be3c sepolicy: Add support for boost framework
+b8cabad sepolicy: Allow gmscore_app to access system_data_file
+42b0b8d sepolicy: Add support for LMOFreeform service
+c225c55 Allow launcher to access zram sysfs
+e0ea7ab sepolicy: Make Health service discoverable by Settings app
+4fb9141 sepolicy: Label Dolby Sepolicy labels
+91a45f9 Allow system app to read navbar config
+917b98f sepolicy: Label more dirty writeback parameters
+bd20bbd sepolicy: introduce app lock [2/4]
+2422e22 sepolicy: Label LinearmotorVibratorService
+dd2c019 sepolicy: Move in pocket service sepolicy
+872b15a sepolicy: Label skip unconfigure prop
+407b884 Allow updater to read data files
+9fbcdf9 updater_app: Address uncrypt denials
+0afc08d sepolicy: Allow system_server to read and write to sysfs_battery_supply
+26a4617 Update ota_update path
+d5171f4 sepolicy: Allow launcher app to read archiving prop
+2133fc0 Allow platform app to read memory info
+f4986b4 sepolicy: Allow platform adjust camera shutter sound
+752545a Allow documents UI to access storage
+32a8ab7 sepolicy: Allow key disabler access for platform
+11b4e8a sepolicy: Update custom legal prop
+
+   * frameworks/av
+abf98881 Merge 'lineage-24.0' into 17.0
+
+   * frameworks/base
+4fe42173e core: trickystore: attest the current month when patch config is blank
+7dd56b669 New crowdin updates (#1391)
+19fad00f6 SystemUI: Open the calendar when tapping the shade header date
+90e8322c5 SystemUI: Wrap content in full-height clock style layouts
+474ab9ad6 SystemUI: ClockStyle: Keep stub sizing when re-inflating clocks
+66ed960fa SystemUI: Keep the notification footer steady in split shade
+c90ee2376 SystemUI: Fix max PIN length check in CredentialPinView
+63da3c340 ContentService: Don't delay settings observers of system apps
+86a0438aa SystemUI: screenrecorder: handle missing video editor app
+28659db7a SystemUI: run scroll capture tile handling on main thread
+f6a4859b3 fix NFC tile state for secondary users
+78922540f fix missing notification backgrounds
+23128c778 fix upstream fingerprint mode change bug
+1bbbd2ad0 fix ANR details link not working in profiles and in secondary users
+a10a30d6d don't auto-remove always-on VPN when its service becomes unresolvable
+7a30d01f0 FusedLocation: don't attempt to flush inactive providers
+ca77dbe27 FusedLocation: remove racy and redundant lazy init in Service.onBind()
+7b70508b5 never remove location providers at runtime
+eccf191e2 UsbManagerInternalImpl: fix handling of enableUsbDataInternal() value
+016a674a2 UsbOperationInternal: add missing mOperationComplete check
+b75eba9ac usagestats: fix quadratic removal of usage events
+749b1d784 ShortcutService: save string extras longer than 65,535 bytes
+cae667e2d ShortcutService: measure all fields when FLAG_KEY_FIELDS_ONLY is set
+c3a1d2819 preserve external service metadata during application info updates
+dca23e579 fix ApplicationInfo flag initialization being skipped in some cases
+e6f5a3631 bugfix: lite APK parser didn't parse targetSdkVersion in some cases
+fece872a6 New Crowdin updates (#1386)
+8d927d117 Update Crowdin configuration file
+f30bb2001 services: Keep launcher and recents out of bubble mode
+13c77d7fa SystemUI: shade perf improvements
+a5a556518 SystemUI: Fix per-frame blur RenderEffect recompilation causing jank
+0b6ccbb56 SystemUI: Fix blur trails during heads-up notification dismissal
+3780682d3 SystemUI: Blur the power menu and match its sub-menus
+20c0d4ab0 DevicePolicyManagerService: Fix logoutUser() never succeeding
+ff3044849 SystemUI: Guard UDFPS dim layer removal
+5e7c44548 KeyguardViewMediator: Skip animation frames on a released leash
+75f745a92 SystemUI: Restore notification visibility after dozing transition
+f4b90ac55 SystemUI: fix inverted back gesture dynamic threshold range
+431fb7262 SystemUI: don't animate keyguard occlusion while the device is waking
+ed7c5b80d End sessions when a display is removed
+2337ab86d Fixed the issue where the panel wouldn't collapse after clear all.
+506ba5026 hwui: Preserve in-memory shader cache on reload to prevent cache loss
+6ed42d0a3 Fix system_server crash in Task.updateSurfaceSize due to released SurfaceControl
+47e12d5a3 NetworkPolicyManagerService: Check EXTRA_REPLACING to see if uid is fully removed
+8c5c72b35 MountService: ensure VolumeRecord with UUID exists before modifying
+18ef2c908 Fix MtpDatabase multithreading NullPointerException
+
+   * frameworks/native
+5de1d31d4 Merge 'lineage-24.0' into 17.0
+
+   * hardware/lineage/interfaces
+0511e51 Merge 'lineage-24.0' into 17.0
+
+   * lineage-sdk
+893039b Merge 'lineage-24.0' into 17.0
+
+   * packages/apps/Dialer
+d2b610a4 Merge 'lineage-24.0' into 17.0
+
+   * packages/apps/DocumentsUI
+bc928b60 Merge 'lineage-24.0' into 17.0
+
+   * packages/apps/GameSpace
+7cf1e30 New crowdin updates (#165)
+
+   * packages/apps/Glimpse
+1dc530d Glimpse: Updated Russian translation
+fb251ce Glimpse: Fix opening media from file managers
+389b875 Glimpse: Invalidate image cache when media is modified
+6c6c3e5 Glimpse: Grant write permission to photo editors
+
+   * packages/apps/LMOFreeform
+2215411 LMOFreeform: Drop unused size preferences from start receiver
+3feb705 LMOFreeform: Refresh window chrome on theme and density changes
+25ee38e LMOFreeform: Track default display changes with a display listener
+3f60e20 LMOFreeform: Mark freeform window as trusted system overlay
+ae895f2 sidebar: Show and label suggested apps separately
+de67913 LMOFreeform: Show only app icon when window is minimized
+9e03263 LMOFreeform: Quit worker thread when window init fails
+a88062c sidebar: Avoid re-initializing service on repeated starts
+9ad0da3 sidebar: Close when back button is pressed
+262a879 LMOFreeform: Rework sidebar view lifecycle handling
+a1064f2 LMOSidebar: Avoid NPE when stale user id passed
+59caa8c sidebar: Hide minimize button on all apps activity
+78867e1 LMOFreeform: Do not allow maximize on sidebar all apps activity
+bd706bf LMOFreeform: Fix crash when moving floating app to split screen
+b4b6ce4 LMOFreeform: Delay display release when task moves to main display
+e16d74e LMOFreeform: Avoid system server ANRs in freeform window
+8d35916 LMOFreeform: Disable activity animation when launching app
+fd7da1f LMOFreeform: Apply display size on freeform resize
+a8a0e2f LMOFreeform: Adapt display adapter to Android 17
+045d28e LMOFreeform: Import createMode()
+
+   * packages/apps/Launcher3
+0cff0f6 New crowdin updates (#570)
+
+   * packages/apps/Matlog
+a030651 Matlog: Use strings from the crDroid apps resources
+
+   * packages/apps/Messaging
+e498a55 Merge 'lineage-24.0' into 17.0
+
+   * packages/apps/Settings
+7893c9c add isLoggable check to overly verbose PrefCtrlListHelper log statement
+f51bb8b hide CameraExtensionsFallback toggle when it's a no-op
+dbf13f9 fix footer formatting issue on App pinning screen
+15bb482 delay activation button for device admin permission
+06ccf20 Navigate back when Private Space is locked while in configuration UI
+7340a83 fix contacts access toggle in pairing dialog for BT hands-free devices
+dd22e70 Settings: stop logspill from ProcessStats
+3eca7a1 Settings: Fix navbar showing when QS is expanded and collapsed
+563d4ac fixup! Settings: Hide the nav bar during udfps fp enrolling
+00bdbc6 Settings: Hide the nav bar during udfps fp enrolling
+879b0e2 Settings: Retain udfps overlay shown state on restoring activity
+fba7f8c Settings: Reset mobile data always on developer setting correctly
+ca2d634 Settings: Handle missing wallpaper picker
+c045595 bluetooth: fix DISALLOW_CONFIG_BLUETOOTH blocking settings toggle
+0147f59 Settings: Fix NPE in FingerprintSettings (UDFPS screen-off toggle)
+f8ef230 Settings: deviceinfo: Try read designed capacity from PowerProfile if unavailable
+83ee3b8 BasebandVersionPreferenceController: Trim baseband if needed
+bad4cb9 Settings: fix satellite logspam
+271bcc6 Settings: Skip no-op satellite tile state writes
+aa9da6f Settings: Make satellite settings unavailable without attach support
+b97c0aa fixup! Settings: Reset tether offload developer setting correctly
+c584c8d Settings: Stop uninstall after showing administrator restrictions
+6b88c7b ProfileSelectFragment: stop assuming tab id == tab index
+02648b2 Settings: Fix NPE in UserBackupSettingsActivity due to missing setContentView
+97917f4 Set launch mode to singleTop for UserBackupSettingsActivity
+4b9f5bb Change UserBackupSettingsActivity to extend FragmentActivity
+d5ad448 Settings: BackgroundCheckSummary: use InstrumentedFragment to avoid NPE
+61fffb0 WifiDisplaySettings: Fix some NPE
+3e5f1e6 Settings: fix npe when opening WiFi dialog for networks without WifiConfiguration
+f5cc1e1 Settings: Give lock screen show-viewed toggle a default title
+ecf4813 Settings: Link OmniJawsClient library
+6aac28e Settings: Guard volume sliders against an empty range
+8ffe4a9 Settings: Hook up open app key action in navigation settings
+306140b Settings: reset_network: Lift reset button to the top and enable scrolling
+b4f9564 Settings: Updated Russian translation
+b984fe1 Settings: network: scan: share pending legacy network query
+353a37f Settings: Add missing adaptive connectivity icon
+2fb0bdf Settings: AppDataUsage: Fix NPE when package name is null
+50c9006 Settings: Add permissions to update emoji/fonts
+41af22d Settings: Add service for PIF auto-refresh
+81f4854 Settings: Add service and receiver for keybox reminder
+8b67f6d Settings: Add battery saver dark theme toggle to dark theme screen
+263b236 Settings: Export an activity for private DNS settings
+f5b76ff Settings: Allow disabling private DNS for VPN [2/2]
+f9ef771 Settings: only lock dark theme controls when battery saver forces it
+a0288d6 don't enable "send device name" option by default for new Wi-Fi networks
+016685d add per-connection Wi-Fi MAC address randomization option
+06c2d99 Settings: Fix per-SIM ringtone availability with eSIM / empty slots
+20da267 Settings: gestures: Restart current IME on IME space toggle
+4118974 Settings: gestures: Wire IME space toggle to ImeNavBarSpaceOverlay
+4fba6d8 Settings: Forcefully enable Hotspot Speed setting
+560e5b7 colors: Introduce Reality display engine [2/2]
+d6f3117 Settings: Fix color state for auto-confirm PIN checkbox
+1f5429e Settings: Update illustrations from Canary
+a8e073e Settings: Add build maintainer preference
+fa41bb4 Settings: Use regular preference for Developer options
+cfc7a35 Settings: Fix up Settings icon tinting
+bdcd129 Settings: Tint icons in VolumeSliderPreference
+7c53ae7 Settings: Add Settings icon background customization
+0acac7d Settings: Fix resource not found issue in notification settings
+ecb855d Settings: Allow choosing a custom vibration pattern [3/3]
+5803633 Settings: Add vibration patterns from OOS [3/3]
+224d522 Settings: Phone ringtone setting for Multi SIM device [2/3]
+a97e6a6 Settings: Update FaceEnroll ActivityDirector and Confirmation
+d7a42c9 Settings: Create face confirmation activity
+231a2e1 Settings: Create a ActivityDirector to optionally use SettingsGoogleFutureFaceEnroll
+f07b22a Settings: Fix crash with face lock preference for limited access users
+7492145 Settings: Import expressive face unlock lottie
+10c584d Add Face Unlock with ParanoidSense
+4a8cf80 Settings: Set proper initial value for multi media focus
+bb3f853 Settings: Adding multi-media focus support
+40b6eb5 AppVolumeSlice: Allow querying icon of apps installed by any user
+a5779a8 Settings: support per-app volume [3/3]
+c7c95a7 Settings: Hide headsup toggle
+5a94da1 Settings: Add activity for cutout force full screen
+6c3c014 Allow tuning ambient display with sensors [3/3]
+aa53030 Fix long click intent for Smart Pixels tile [2/2]
+b51cb0c Settings: Add permission to hold wake lock
+969f65d Settings: Hide force full screen settings
+9d3ead9 Settings: Allow dismissing suggestions
+a136471 Settings: Hide back haptics setting if not supported
+1624d86 Introduce `Force LTE_CA` override on per subscription basis [3/3]
+98113b8 Settings: Allow to quickly open Running Services from meminfo view
+02040ff Settings: Move to new navbar inverse layout settings
+6a665d6 Settings: Hide extra settings when navigaton mode not enabled
+c1eb140 Settings: Fix inconsistent settings for taskbar on tablet
+6519080 Settings: Suggest restarting SystemUI on taskbar toggle
+07c6db6 Settings: Allow hiding navigation ime bar [2/4]
+f802f19 Settings: Implement 3-btn-nav layout settings [3b/3]
+ce91947 Settings: Prompt SystemUI restart on toggling navbar
+ca573e5 Settings: Disable navigation modes if navbar is disabled
+dc93ac7 Settings: Keep page search enabled for legacy navigation customization
+135874f Settings: Do not hide navigation modes
+815561b Revert "Settings: Only show gesture navigation if device has a software nav bar"
+eb0b58b Settings: Add toggle for navbar visibility
+e4da9ff Settings: Move swipe actions to gesture navigation settings
+e76ad5a Settings: Move in navbar styles
+61ef720 Settings: Add taskbar toggle
+93570d4 Settings: Pull navigation mode settings out
+4619a83 Settings: Move in settings for 3-button navbar
+
+   * packages/apps/SetupWizard
+760c19a SUW: Switch to static logo
+d261402 Revert "SUW: Use a lottie for Welcome screen"
+146ac04 SetupWizard: Update theme preview wallpaper
+d46449b SetupWizard: Handle navbar and hw keys
+f546d6f SetupWizard: Bring it on our side
+0ea178a Ship as crDroid based on LOS
+
+   * packages/apps/ThemePicker
+8e2500e Merge 'lineage-24.0' into 17.0
+
+   * packages/apps/Updater
+c50b442 Updater: Add full date security patch formatter
+7ae6142 Updater: Keep Lottie animation progress across recompositions
+a1f9160 Updater: Migrate import progress dialog to Jetpack Compose
+e4e5f75 Updater: Show changelog below the update list
+
+   * packages/apps/crDroidSettings
+06ac7bf New crowdin updates (#1366)
+2026ad9 crDroidSettings: Wrap content in full-height clock style previews
+
+   * packages/modules/RemoteKeyProvisioning
+7ea1d14 Being lenient on hardware reported supportedNumKeysInCsr
+
+   * packages/modules/Wifi
+cb41db99 Merge 'lineage-24.0' into 17.0
+
+   * packages/resources/apps
+75990eb resources: Add Matlog strings
+6296137 resources: Escape the percent sign in precipitation chance translations
+d977217 New crowdin updates (#21)
+f8a6196 resources: Add strings for Updater changelog
+
+   * packages/services/Telephony
+3d65c33c Merge 'lineage-24.0' into 17.0
+
+   * vendor/addons
+f8fb992f addons: sdk: Fix nested groups and color caching in IconTinterUtils
+
+   * vendor/lineage
+4f2e1d5 crdroid: Bump to version 13.2
+c433dff crdroid: Move kernel log property to system_ext
+e0b294d common: Follow Matlog's move to com.crdroid.logcat
+b9ca1b3 crdroid: Enable kernel log buffer when building Matlog
+578d3ad common: Replace AppLocker from speed dexpreopt apps
+0efa912 crdroid: Create custom emoji font dir
+de6814b build: fix cross-platform DTBO dependency cycle
+bea1ab2 overlay: Enable ambient AOD
+d2460eb envsetup: Fix host name generation to latest specs
+4a83e41 common: Move adb root to eng builds
+ac556c7 roomservice: Support including kernel snippets
+a05e35f crdroid: Face unlock packages needs to be included explicitly
+a6d0b46 vendor: changelog.sh: Fix changelog generation
+038a99f release: Enable android.os flags
+ed2ee81 config: speed compile applocker
+1f5f0ff config: dexpreopt gamespace
+c8c2bb2 crdroid: Fix material expressive for permission manager
+7d11612 common: Allow OTA downgrade regardless build type
+60f5655 overlay: Add gms location history to extra location packages
+3e295a4 overlay: Add tethering to location exemption
+65a118b overlay: Add SystemUI to location extra packages
+376f786 overlay: Add OmniJaws to location extra packages
+09ff1d8 crdroid: Conditionally build ColumbusService
+9e4bc6d overlay: Update pallete for first boot
+f56df03 crdroid: roomservice: set default branch to 17.0
+18906c0 crdroid: createjson.sh: set proper branch link
+9587732 aconfig: Enable new reveal animation for QS tiles
+132d1fd aconfig: Enable cloud search and album features in media picker
+8cba4cb aconfig: Enable iconshapes and theme packs
+79a2908 aconfig: Enable icon shapes
+53767fb aconfig: Launcher3: enable blur on more surfaces
+6660e50 aconfig: NSSL Dispatches complete event streams to Compose
+72fd724 aconfig: Enable flashlight strength tile support
+c2e22c4 overlay: device_config: Update from google
+f35959e overlay: Use google-sans-flex for font config overlays
+d49f7a7 release: Enable clock_reactive_variants
+420798b crdroid: Build AxThemeStore
+d0d10dd vendor: changelog.sh: replace relative date strings with epoch math
+b98e33f release: Disable native app zygote prototype flags in cp2a
+fafcb02 crdroid: Move face unlock biometric permission to system_ext
+5ce388b crdroid: Switch to AOSPA's face unlock implementation
+68b6fcd overlay: Remove bouncer delay when face unlock is enabled
+c6af9bc crdroid: Adding an option to build DeviceAsWebcam
+6686dc0 crdroid: Allow disabling MatLog
+cc50570 crdroid: Build LMO Freeform app and sidebar
+15dee83 crdroid: Build OmniStyle
+8fea9e4 crdroid: Build AxSandbox
+f87fa41 crdroid: Build GameSpace
+b29fdca crdroid: Build BatteryStatsViewer
+7776f52 crdroid: Build OmniJaws service
+e2cd334 overlay: Offload WM shell to another thread
+70b263d crdroid: Update clone exemption list
+792ffd6 crdroid: Add preinstalled package list to stop auto cloning
+aaa824c overlay: Enable app-cloning feature in Settings
+439f88b overlay: Settings: Show memory usage in app info
+d93840a device_config: Enable Cloned App
+d9ea0d9 build: Enable ThinLTO cache
+bbdd791 component-overrides: Force disable google settings intelligence injects
+3a989d1 component-overrides: Force various google components
+c424113 build: Override host metadata
+ffe7db0 kernel: Set "safe" default values for kernel build host & user
+d2e7057 overlay: Enable split shade for notifications in landscape
+4977326 rro_overlay: Use headline font for PermissionController
+08b7bd7 overlay: Update circle to search overlays for vanilla builds
+3e0f24e overlay: Enable circle to search
+195bc8c crdroid: Clean up wallpaper overlay
+ec23bb6 overlay: SystemUI: Add plugin whitelist
+a8797ca overlay: Update SettingsProvider defaults
+a1a3b9e overlay: Set AOSP webview as fallback
+2b5019b crdroid: Remove packages moved to addons
+6dacb41 crdroid: Moved bootanimation to addons
+c52ef0c crdroid: Execute changelog script once at a time
+a73db45 crdroid: Add changelog script
+e33eba5 overlay: Update clock plugin list
+4165edb overlay: Allow new SystemUI clocks
+48ce0ba charger: Switch from LineageOS Teal to crDroid Blue
+69dfbb1 Revert "overlay: Default to Seedvault backup transport"
+c885bd2 envsetup: Set crdroid path for Pixel OOT kernel build
+b827bd2 roomservice: Get me some crDroid
+bdd3b0e crdroid: generate json at build time
+5549bdf crdroid: Drop custom adb drawable
+4ba880f build: Ship as crDroid based on LOS
+
+====================
+     12-02-2026
+====================
+
+   * android
+2e157d0 manifest: Forks for 2026-12 ASB
+
+   * device/generic/goldfish
+6efd5b0 goldfish: Use major API level in source.properties
+
+   * frameworks/av
+ae8bda2e MPEG4Extractor: Fix sample size boundary check in fragmentedRead
+c0121267 Fix OOB read in C2SoftApvDec due to mismatched frame dimensions
+
+   * frameworks/base
+9315eeb26 SettingsLib: Handle device settings providers rejecting the caller
+cbbe02e1a services: Guard null task in launch-next-to-bubble policy
+856cb8bbf BackgroundBlurDrawable: Skip the resend before the first blur frame
+207be69c1 am: Skip zram writeback for processes gone since their compaction
+7d20e2018 fix restored file mtime being set in seconds instead of milliseconds
+90bf2f906 SettingsProvider: Check JobScheduler availability before fetching its wrapper
+f32d29c45 SystemUI: Skip notification state errors when the state is unchanged
+31b9cdd12 SystemUI: Skip stale showKeyguard requests from GONE
+e19e7c7ad UserManager: Avoid reading debug emulation property on user builds
+46de89686 JobScheduler: Stop treating active UIDs in NEVER as an invariant failure
+8f2a37fbd TimeZoneDetector: Resolve KeyguardManager when evaluating changes
+5e14feeaa DisplayManager: Avoid looking up UserManager for the system user
+a8b2fd423 voiceinteraction: fix assistant gesture reset without gms/overlays
+726094e02 SystemUI: fix NPE in RemoteSelectionToolbar on cached reshow
+1a9a1a110 LocaleConfig: Skip locale config lookup when resources are foreign
+107de43f2 SystemUI: QSTileImpl: guard against null long click Intent
+1c076d861 UdfpsController: fix crash when removing already-detached overlay view
+780d12859 ProcessList: fix isolated UID allocation for app zygotes
+370dd563c Fix crash when long pressing navbar home
+480aca137 services: Stop logging blocked runtime app-op setUidMode calls
+032f6ed2f SystemUI: fix external display mirroring in secondary users
+8782baf0d GeocodeProviderBase: fix RemoteException handling in SingleUseCallback
+c6e9d1183 SystemUI: fix MediaProjection cast crash
+b4020d3e6 SystemUI: Fix NotificationMenuRow crash on theme switch
+c3d9f8e6c SmsManager: handle SecurityException in getSmsOtpAppOpPackages
+5735a745b SystemUI: Stop log spam for no-op magnetic row state changes
+b4adabbf7 SystemUI: Handle missing telephony service in DeviceBasedSatelliteRepository
+36bea5ecc services: Avoid eager SensorManager init in device state provider
+f4e941b61 TelephonyRegistry: Harden carrier roaming NTN notifications
+e04e8f3eb VibratorInfo: Don't log error when frequency profile is absent
+d457263a7 add workaround for system_server startUserInBackgroundTemporarily crash
+13dd9062b add workaround for WindowContext.finalize() system_server crash
+e5652d391 add workaround for UsageStatsDatabase OOM system_server crash
+169d75749 SettingsLib: fix RestrictedPreference not updating properly
+6774eb824 fix upstream RecoverySystem.verifyPackage vulnerability
+5a2fc6b46 fix feature check in DPMS.getPasswordMinimumMetricsUnchecked()
+19857c402 DropBoxManager: fix TreeSet API contract violations
+268623842 fix rate limiting for non-app tombstones
+f1a92a136 add workaround for BiometricService.SettingObserver system_server crash
+de6d655b1 SystemUI: Introduce dual shade
+df845637e Run the tap-again callback of the shade on the main thread
+28868da8e Show the keyguard again when a swipe to unlock is cancelled early
+db922f90e Fix caller identity in window private flag checks
+f4136eaa6 SystemUI: Keep bottom brightness slider when QS media sits in a row
+626346f7d SystemUI: Stop quick QS expansion from overriding notification alpha
+c661411e3 SystemUI: Satellite: Log unsupported satellite without a stack trace
+64bd0cd6f services: logcat: Follow Matlog's move to com.crdroid.logcat
+f7a06a851 SystemUI: Clipboard: Allow smart action chips to launch their activity
+74eb556fe FingerprintProvider: Stop calling setIgnoreDisplayTouches on unsupported HALs
+39d90ee41 UriGrantsManagerService: Avoid Bundle cast warning when reading EXTRA_STREAM
+d3551738e StorageManagerService: Fix NPE computing mount mode before services are ready
+345e80301 ActivityCallerState: Avoid Bundle cast warning when reading EXTRA_STREAM
+b495ce9ab SystemUI: Use OmniJawsClient library
+4014f2374 SystemUI: QS: Fix edit mode crash on non-vector tile icons
+
+   * hardware/broadcom/wlan
+d466962 wlan: bcm43455c0_ag: Use regrev 0 for every country
+
+   * packages/apps/Dialer
+c628530c Dialer: Make shortcuts work
+
+   * packages/apps/GameSpace
+c7f3ee2 GameSpace: Serve three-finger state to the framework
+3401d0e GameSpace: Keep three-finger suppression out of persistent settings
+
+   * packages/apps/TvSettings
+d7984f8 TvSettings: Fix the "Use for TV audio" switch
+430faee TvSettings: Don't show "null disconnected" when forgetting a device
+
+   * packages/apps/Updater
+8000bf4 Updater: Show recent changes of the offered update
+c39014a Updater: Report the update status to SystemUpdateManager
+89758a7 Updater: Show the live update status in the headline
+65a3c01 Updater: Fix malformed ga-IE date strings
+157cd2b Updater: Move update_engine perf mode IPC off the main thread
+a768307 Updater: Show download speed with connections in download card
+3e9ada3 Updater: Add customization to select SourceForge mirror
+d776b92 Updater: Show how many active connections while downloading
+95b9535 Updater: Add user configuration for parallel downloads
+fe89474 Updater: Download updates over parallel connections
+233aba5 Updater: Rectify links for Android 17
+eb8271f Updater: Adapt colors in lottie animations
+ab0b37a Updater: Add device name in card
+fadff06 Updater: Add device metadata info and links
+5deb2fd Updater: Update header card for crdroid
+2f3294e Updater: Adapt json parsing for crdroid
+79eae18 Updater: Remove cryptographic signature verification for local updates
+59b4a9f Updater: Initial adaption for crdroid
+03efbd5 Ship as crDroid based on LOS
+
+   * vendor/lineage
+1696e9a lineage: Complete emulator source.properties
+
+====================
+     12-01-2026
+====================
+
+   * lineage-sdk
+501bc21 Automatic translation import
+
+   * packages/apps/Aperture
+4114d93 Automatic translation import
+
+   * packages/apps/AudioFX
+45ee08d Automatic translation import
+
+   * packages/apps/Camelot
+d272dd4 Automatic translation import
+
+   * packages/apps/Canvas
+f052bbe Automatic translation import
+
+   * packages/apps/Car/Settings
+803cf48a Automatic translation import
+
+   * packages/apps/Catapult
+3c70bc9 Automatic translation import
+
+   * packages/apps/DeskClock
+1ecb2d7 Automatic translation import
+
+   * packages/apps/Dialer
+c4a12602 Automatic translation import
+
+   * packages/apps/ExactCalculator
+f389b50 Automatic translation import
+
+   * packages/apps/FMRadio
+7815e21 Automatic translation import
+
+   * packages/apps/FlipFlap
+d8dd28a Automatic translation import
+
+   * packages/apps/Glimpse
+3fd2fde Automatic translation import
+
+   * packages/apps/Jelly
+25e3c9a Automatic translation import
+
+   * packages/apps/Launcher3
+01c3351 Launcher3: Host pulse visualizer in navigation bar
+
+   * packages/apps/LineageParts
+303dafb LineageParts: Updated Russian translation
+54cdbeb Disable unused components
+ad90835 DisplayRotation: fix lockscreen rotation hidden on portrait
+32523ea LineageParts: Do not restore keydisabler state at boot
+530cb21 Kill redundant search fun party
+54b9ab3 Make trust interface less boring
+25bbf5a Add initial crDroid stats support
+47209c3 stats: Mod version switched to crdroid version
+4626a0f Ship as crDroid based on LOS
+c4709df Automatic translation import
+
+   * packages/apps/Matlog
+a768b2c Matlog: Map the system uid to the android package
+32b6117 Matlog: Load app labels once on the crashes screen
+f2e46c4 Matlog: Match the sort dialog to the other choice dialogs
+113930f Matlog: Track SELinux denials per app and process
+8195d26 Matlog: Drop the unused action mode overlay
+9eeced4 Matlog: Drop dead resources
+3d87c35 Matlog: Update outdated strings
+2180db1 Matlog: Drop the copy confirmation toasts
+d372ef8 Matlog: Clean up dead strings and update rest
+1200346 Matlog: Drop the restart toast for the display limit
+
+   * packages/apps/Recorder
+28c19e7 Automatic translation import
+
+   * packages/apps/SetupWizard
+4465a90 Automatic translation import
+
+   * packages/apps/ThemePicker
+afd0e5e Automatic translation import
+
+   * packages/apps/TvSettings
+b4d1076 Automatic translation import
+
+   * packages/apps/Twelve
+c22c3f6 Automatic translation import
+
+   * packages/apps/Updater
+1623c33 Automatic translation import
+
+   * packages/apps/crDroidSettings
+8a14c49 crdroid: Pulse: Add navigation bar toggle
+85701ca crdroid: Add shade layout setting
+a102e37 crdroid: DynamicBar: Choose the lyrics translation language
+
+   * packages/inputmethods/LatinIME
+113f059 LatinIME: Updated Russian translation
+c35998b LatinIME: Enable emoji key by default
+0413b63 LatinIME: Completely remove language switch key
+3cd14f9 LatinIME: Remove launcher icon
+c36e4d7 LatinIME: Default to Material You theme
+6c11de2 LatinIME: Add libjni_latinimegoogle for swype
+6f66f45 LatinIME: Fix NPE in KeyboardTheme
+3d1504f Automatic translation import
+
+   * packages/resources/devicesettings
+2d6b54c Fix Russian translation
+2ce5243 Automatic translation import
+
+   * vendor/crowdin
+f23772aa Automatic translation import
+
+   * vendor/qcom/opensource/commonsys/fm
+7598b71 Automatic translation import
+
+====================
+     11-30-2026
+====================
+
+   * android
+e1e99b5 manifest: Track vendor/st/opensource/keymaster
+159cde3 Merge 'lineage-24.0' into 17.0
+ce05dec manifest: Fork system/zygote
+
+   * lineage-sdk
+e27f6ea lineage-sdk: Add quick tap haptic effect extra
+6edd740 lineage-sdk: Add quick tap key action
+902006a lineage-sdk: Add open app key action
+e7dc1bb lineage-sdk: Add power menu, contextual search and silence call key actions
+f5c5274 lineage-sdk: Harden LineageHardwareManager against HAL errors
+fa772cf lineage-sdk: LiveDisplay: Don't let HAL failures crash system_server
+5d89be4 NotificationLights: Allow overriding for all apps [1/2]
+0fc62b1 sdk: Add customization for double tap recents key [1/3]
+7cde7dc lineage-sdk: Allow to customize bottom corner swipe up action [3/4]
+b84373a Add three fingers swipe actions [1/3]
+05c6ac4 Add On-The-Go Mode to power menu constants
+edb14fd Add restart SystemUI in Advanced Reboot [2/2]
+9fd717c Add toggle to allow advanced restart on secured lockscreen[1/2]
+6207382 Battery light: 100% charged level (3/3)
+4d9b0f8 Set long press on back default to kill app
+cd0a963 Add more device key actions
+1e29df3 sdk: SelfRemovingPreference: set visibility at early stage
+aa8e5e4 sdk: remove app from recents after kill
+db50dba ChargingControl: Prevent crash against null provider
+f87f4fd ChargingControl: Show notification if device is charging
+1991b37 Fix settings pref switch for multi-user
+c3df8e0 Properly set default value for switch pref
+1581b1a Allow value to hide the clock
+0393d32 Allow value 3 for status bar quick pull down
+b9e430f Remove setting loading for FORCE_SHOW_NAVBAR
+d61f169 Bring our icon
+a5a508d Try loading default setting value for switch
+03cc1bf Set summary automatically if required
+0181104 Enable advanced reboot by default
+a96be77 Do not prevent boot on database downgrade
+bf3f064 Kill trust interface hint on first boot
+493fd10 Disable by livedisplay by default
+ba6a758 Ship as crDroid based on LOS
+7da205e sdk: ConnectionSettings: Only enable data on default subscription
+867f798 sdk: Add Android TV shortcut key actions
+572766b LineageSettingsProvider: Notify key URI on delete
+
+   * packages/apps/Launcher3
+ff6f46f Remove dragged workspace items through their CellLayout
+
+   * packages/apps/LineageParts
+e1a807c LineageParts: atv: Allow remapping shortcut keys
+
+   * packages/apps/Matlog
+9f4dd4e Matlog: Update Russian translation
+
+   * packages/apps/TvSettings
+2b2a751 TvSettings: Add shortcut buttons settings
+
+   * system/zygote
+166764c Fix subspecies FD registry after library cleanup
+
+   * vendor/lineage
+8afe6fd release: Enable enable_recents_window_blur
+
+====================
+     11-29-2026
+====================
+
+   * build/soong
+e25cd8c fsgen: Don't glob for Make-built dtbo images
+
+   * frameworks/opt/telephony
+3c170487 telephony: RILUtils: Skip empty addresses in data call results
+
+   * hardware/lineage/interfaces
+2e40bef livedisplay: sdm: Don't abort when PictureAdjustment stays unready
+35a8a23 light: Add tm2-touchkey to the list of button LED devices
+
+   * packages/apps/Dialer
+87a9cbdc New translations (#161)
+
+   * packages/apps/GameSpace
+150c5b7 New Crowdin updates (#163)
+
+   * packages/apps/LMOFreeform
+a83fe14 New Crowdin updates (#40)
+
+   * packages/apps/Launcher3
+08ca826 New Crowdin updates (#567)
+
+   * packages/apps/TvSettings
+54d46ff TvSettings: Show more information about Bluetooth devices
+
+   * packages/apps/crDroidSettings
+8ebf43e crdroid: DynamicBar: Add lyrics settings
+f1a0948 New Crowdin updates (#1365)
+
+   * packages/resources/apps
+d305aff New Crowdin updates (#19)
+6025e51 resources: Add OmniJaws dark and light icons strings
+
+   * packages/services/OmniJaws
+80f767f OmniJaws: Add temperature bars to the hourly forecast
+1f9eabd OmniJaws: Name icon theme options by icon colour
+5c71ca1 OmniJaws: Match icon pack previews to the picker theme
+
+   * vendor/addons
+f81f80de addons: Trust GMS fs-verity certificate for font updates
+902bf78b addons: Add RRO overlay for enabling ASI features
+
+   * vendor/lineage
+0541125 kernel: Evaluate dtbo find at recipe run time
+94f46fd backuptool: Fix a typo
+
+====================
+     11-28-2026
+====================
+
+   * android
+868b783 manifest: Track lineage interfaces
+
+   * device/qcom/sepolicy_vndr/sm8650
+d2c4e54d sepolicy: Label wcd937x extcon nodes
+
+   * frameworks/av
+c1b90a5c codec2: client: Reject component interfaces without an IConfigurable
+
+   * hardware/lineage/interfaces
+79fa4d0 livedisplay: sdm: Retry PictureAdjustment readiness before aborting
+
+   * packages/apps/Launcher3
+fb03017 Launcher3: Drop extra height from suggestions row
+140a2b3 Launcher3: Keep widget background alpha in return animation
+08586eb Launcher3: Fade widget return fallback out with the window
+e7b27fb Launcher3: Match suggestions row height to drawer rows
+da8d4a5 Launcher3: Match drawer icon size to home screen
+c53fe0c Launcher3: Add icon and font size screen with live preview
+50bae0f Launcher3: Close apps into the Dynamic Bar island with third-party homes
+d76e6e4 Launcher3: Close apps into the Dynamic Bar island on home and back
+fbbd118 Launcher3: Use OmniJawsClient library
+658e558 Launcher3: Close apps into the Dynamic Bar island on gesture home
+
+   * packages/apps/Matlog
+92c3195 Matlog: Refresh the README
+f55ba27 Matlog: Drop the old source zip
+c717df1 Matlog: Move to the com.crdroid.logcat package
+339a57a Matlog: Convert the remaining Java code to Kotlin
+48025c7 Matlog: Don't warn when stopping the log stream
+fc69225 Matlog: Move Compose shapes and typography to Material 3 Expressive
+d98b929 Matlog: Switch all icons to Material Symbols Rounded
+4d45fbd Matlog: Use Material Symbols Rounded icons on the main screen
+03cc8b1 Matlog: Restyle the recording widget to Material 3 Expressive
+439084f Matlog: Move the log line menu to Material 3 Expressive
+dfc56d5 Matlog: Move the remaining dialogs to Material 3 Expressive Compose
+2831fb9 Matlog: Move the overflow menus to Material 3 Expressive
+849845e Matlog: Move settings to Material 3 Expressive Compose
+d5497a9 Matlog: Move search and selection to Material 3 Expressive bars
+6510c2b Matlog: Clean up the theme and colors
+5d4084f Matlog: Harmonize log level and tag colors with the theme
+86c1097 Matlog: Move loading spinners to Material 3 Expressive
+77266e0 Matlog: Move the log line menu to Material 3 Expressive
+4b8e44b Matlog: Move to Material 3 Expressive dialogs and text fields
+
+   * packages/apps/crDroidSettings
+11d8468 crdroid: Use OmniJawsClient library
+
+   * packages/resources/apps
+8248406 resources: Add OmniJaws get more icon packs string
+81c9b5b resources: Add OmniJaws back button string
+4241947 resources: Add strings for OmniJaws hourly tabs
+
+   * packages/services/OmniJaws
+8d004f5 OmniJaws: Add the icon pack picker to widget configuration
+99f3806 OmniJaws: Link to more icon packs from the picker
+d3d903e OmniJaws: Make installed icon packs visible
+5225ab0 OmniJaws: Use android:id/background for weather widget background
+c75fea1 OmniJaws: Name the app Weather
+131dc52 OmniJaws: Drop material-icons-extended
+cb3ecd8 OmniJaws: Use expressive buttons and symbols on the dashboard
+ec14eb2 OmniJaws: Animate forecast tabs with expressive motion
+2bd3b74 OmniJaws: Set the dashboard condition icon on a shape
+6bcf31e OmniJaws: Add pull to refresh to the dashboard
+62d97da OmniJaws: Drop ax_compose
+7d7cd27 OmniJaws: Label daily temperatures at their points
+1fac306 OmniJaws: Colour the daily temperature lines
+55c4b9c OmniJaws: Draw daily precipitation chance as bars
+4204864 OmniJaws: Use the themed wrapper as the pebble widget initial layout
+cfbfdeb OmniJaws: Add OmniJawsClient library
+f3c1d46 OmniJaws: Skip periodic updates when the battery is low
+db7f825 OmniJaws: Add hourly forecast tabs
+
+   * vendor/addons
+5cb209d9 addons: fonts: Use google-sans-text as google-sans-flex fallback
+debf63db addons: fonts: Update Google Sans
+5c8ab2b2 addons: Add com.crdroid.logcat to grayscale icon map
+
+====================
+     11-27-2026
+====================
+
+   * packages/apps/Launcher3
+a2fee67 Launcher3: Keep dragged icons under the finger in the list drawer style
+2198382 Launcher3: Show drawer folders in the OneUI drawer style
+8ff7c00 Launcher3: Keep the app drawer open after dropping into a drawer folder
+
+   * packages/apps/LineageParts
+be48a76 DisplayRotation: Honor config_allowAllRotations the right way
+
+   * packages/apps/Matlog
+58d6679 Matlog: Add an Exceptions tab to Crashes
+5163dec Matlog: Detect system_server crashes
+e4be83a Matlog: Add pstore logs
+06305b3 Matlog: Save every log in the zip
+de34550 Matlog: Add a kernel log view
+807b30f Matlog: Add system, crash, security and kernel buffers
+
+   * packages/apps/crDroidSettings
+c2918c5 crdroid: DynamicBar: Add card style option
+
+   * packages/resources/apps
+fde080c resources: Add strings for OmniJaws forecast notifications
+d9f1c85 resources: Add OmniJaws API key and rate limit errors
+
+   * packages/services/OmniJaws
+bd3e0fc OmniJaws: Add daily forecast and persistent notifications
+8f9f7fe OmniJaws: Add precipitation chance and amount
+d7ae285 OmniJaws: Search locations with Open-Meteo geocoding
+8460938 OmniJaws: Calculate missing dew point, humidity and feels-like
+3c45b4b OmniJaws: Discard implausible weather values
+c352c83 OmniJaws: Use calendar day low and high for Pirate Weather
+b66141d OmniJaws: Fall back to free OpenWeatherMap API without One Call 3.0
+2972d7c OmniJaws: Report why a weather update failed
+88a84d7 OmniJaws: Identify the app and cache HTTP responses
+87b1d93 OmniJaws: Calculate sunrise and sunset when the provider has none
+af95581 OmniJaws: Date daily forecasts in the location's calendar
+bf8fd2c OmniJaws: Fix Open-Meteo forecast dates around DST changes
+02d1eea OmniJaws: Fix cloud conditions for OpenWeatherMap
+a90876a OmniJaws: Read feels-like temperature from MET Norway
+
+   * system/sepolicy
+96cb333 sepolicy: Add an attribute for core domains that read pstore
+
+====================
+     11-26-2026
+====================
+
+   * device/lineage/car
+8095b1e car: rro: CarServiceOverlay: Target the overlayable
+
+   * external/chromium-webview/prebuilt/arm
+1ff4f09 Update Chromium Webview arm to 158.0.8127.92
+
+   * external/chromium-webview/prebuilt/arm64
+44937cd Update Chromium Webview arm64 to 158.0.8127.92
+
+   * external/chromium-webview/prebuilt/x86
+0191d0e Update Chromium Webview x86 to 158.0.8127.92
+
+   * external/chromium-webview/prebuilt/x86_64
+b535d7a Update Chromium Webview x86_64 to 158.0.8127.92
+
+   * packages/apps/Matlog
+6fb51dc Matlog: Add an option to keep the screen on
+707a24e Matlog: Add scroll to top and bottom buttons
+4631a55 Matlog: Add a saved logs manager
+0dc86e4 Matlog: Add regex, time range and app picker to filters
+6b3a102 Matlog: Copy log fields and create filters from a line
+3da81b4 Matlog: Highlight search matches with previous and next navigation
+badf62b Matlog: Add pause and resume for log recordings
+ea4490e Matlog: Update Russian translation
+1974750 Matlog: Add column visibility and date format options
+20603fe Matlog: Export logs through the system file picker
+ee2e146 Matlog: Add multi-select and extended copy
+60ce5d8 Matlog: Add structured log filters
+
+   * packages/apps/WallpaperPicker2
+572fad7 WallpaperPicker2: Disable app names option in icon picker
+
+   * packages/apps/crDroidSettings
+f51f166 crdroid: TrickyStore: Add keybox details
+
+   * vendor/lineage
+003f50a config: Don't optimize system_server's Java on car
+
+====================
+     11-25-2026
 ====================
 
    * device/lineage/atv
-f276594 Add mainline keycodes to SHIELD Controller 2017 keylayout
+6fda479 atv: overlay: Disable charging sounds by default
+af59a1c atv: overlay: Enable single volume mode
 
-   * frameworks/av
-b37218c codec2: client: Retry when the service dies during client creation
-
-   * frameworks/base
-a2a74c5d0 Revert "core: Expose method to toggle recent apps through Binder"
+   * device/lineage/sepolicy
+1c53132 atv: system_ext: Extend Netflix dontaudit's
 
    * hardware/lineage/compat
-0dec3d5 libutils: Provide legacy PropertyMap API
-af591ba libutils: Provide PropertyMap
-46a0fef libutils: Provide String8::toUpper()
-b21d6d9 compat: Unbreak x86_64 build
+f94b928 libcomparetf2: Add the remaining long double comparisons
 
-   * hardware/qcom-caf/sm8650/audio/pal
-f0d9dc17 pal: Add oplus speaker protection
+   * packages/apps/Matlog
+c9ae909 Matlog: Add background crash monitoring
+08fd718 Matlog: Add crash detection
+4b2e55c Matlog: Drop unsupported kotlinc flag
+9fb479c Matlog: Show the app behind each log line
+87ed797 Matlog: Convert LogLine to Kotlin
+1d1f513 Matlog: Restart logcat automatically when it stops
+95680d4 Matlog: Batch log list updates through a coroutine session
+5903263 Matlog: Keep reading logs while paused
+75348fb Matlog: Rewrite logcat reader in Kotlin
+8be676b Matlog: Add Kotlin coroutines dependencies
 
-   * packages/apps/Aperture
-ffb5dc6 Aperture: Ignore camera errors while not resumed
-
-   * packages/apps/Contacts
-117939bb Contacts: Don't draw below ActionBar
-3742e098 Contacts: Hide second "Device" account
-
-   * packages/apps/GameSpace
-f8806d3 GameSpace: Enable R8 optimization and drop unused libs
-
-   * packages/apps/Launcher3
-2348093 Launcher3: Show wallpaper behind icon pack preview
-f76af83 Launcher3: Preview custom icon shape on app icons
-c4ae1d6 Launcher3: Add custom icon shape editor
-04270a8 Launcher3: Add diamond, egg, very sunny and complex clover icon shapes
-e9d9877 Launcher3: Add icon shape picker to icons settings
-
-   * packages/apps/ThemeStore
-5f710ce ThemeStore: Enable R8 optimization and drop unused libs
+   * packages/apps/Messaging
+e5d070f Messaging: Fix Russian translation
 
    * packages/apps/crDroidSettings
-2f9ad56 FontPicker: Add online fonts from Google Fonts
+5adcdff crdroid: DynamicBar: Add Dynamic Island mode toggle
+3b472b5 crDroid: donate: update strings
 
-====================
-     11-22-2026
-====================
-
-   * android
-19f2724 manifest: Track AppLocker package
-
-   * build/make
-7e64a10 build: Enable thin LTO cache in build/make
-
-   * build/soong
-c69c4df Merge 'lineage-24.0' into 17.0
-9e72ec2 java: Run local r8 in highmem_pool
-
-   * device/qcom/sepolicy_vndr/legacy-um
-526280b4 common: Label LSM client wakeup node
-
-   * frameworks/base
-70f35a26f PhoneWindowManager: Play quick tap haptic feedback
-9af7d511a PhoneWindowManager: Handle quick tap key action
-f5b9abd59 PhoneWindowManager: Add open app key action
-d5f01ffa4 PhoneWindowManager: Add power menu, contextual search and silence call key actions
-81eba2231 ContextualSearch: Allow in-process callers from system_server
-336144f74 ClockStyle: switch to Lastochka font from astthillabeltaden
-83e36c30e SystemUI: Auto-hide transient taskbars on connected displays
-29a75468a SystemUI: Propagate IME state to connected display taskbars
-
-   * lineage-sdk
-f68b564 lineage-sdk: Add quick tap haptic effect extra
-fbcaa21 lineage-sdk: Add quick tap key action
-925a8a7 lineage-sdk: Add open app key action
-a804fcd lineage-sdk: Add power menu, contextual search and silence call key actions
-
-   * packages/apps/ColumbusService
-dc2ed5e ColumbusService: Let the system play quick tap haptics
-13a6a27 ColumbusService: Drop SystemUISharedLib dependency
-6644578 ColumbusService: Use lineage-sdk key actions
-
-   * packages/apps/Launcher3
-87bc254 Launcher3: Keep home screen label colors in app drawer only mode
-3fbc28b Launcher3: Use workspace label style for empty search in app drawer
-fdd7c33 Launcher3: Use home screen label style in app drawer only mode
-725ae03 Launcher3: Read Google quickspace weather from the smartspace service
-512a070 Launcher3: Show weather condition for Google quickspace weather
-96192a2 Launcher3: Open the weather source on quickspace weather tap
-ebe8597 New Crowdin updates (#565)
-
-   * packages/apps/OmniStyle
-dc16dcc OmniStyle: Enable R8 optimization and shrinking
-
-   * packages/apps/Sandbox
-e697707 Sandbox: Enable R8 shrinking
-ce39451 Sandbox: Take over the app lock unlock prompt from AppLocker
-
-   * packages/apps/Settings
-836d920 Settings: Hook up open app key action in navigation settings
-
-   * packages/apps/crDroidSettings
-8aa2aa9 crdroid: Add open app key action
-7af301e crdroid: Add power menu, Circle to Search and silence call key actions
-3e9df98 ClockStyle: switch to Lastochka font from astthillabeltaden
-3637c53 New Crowdin updates (#1361)
-
-   * packages/resources/apps
-af06d6c New Crowdin updates (#17)
-d1e741a resources: Remove unnecessary cancel string
-
-   * packages/services/OmniJaws
-e1245b7 OmniJaws: Enable R8 optimization and resource shrinking
-0ac014d OmniJaws: Dim the background behind dialogs
-
-   * vendor/addons
-a2e80f70 addons: sdk: Use Sandbox's unlock prompt for app lock
-a899839a addons: sdk: Allow locking Settings with app lock
-f86c75eb addons: sdk: Honor app lock timeout after leaving an app
-
-   * vendor/codeaurora/telephony
-d7cc058 ims-ext-common: Handle the C-IWLAN pair of Motorola data usage
-9bd3683 ims-ext-common: Fix AIOOBE in QtiVideoCallDataUsage#toString
+   * tools/extract-utils
+dabc024 extract_utils: decode AndroidManifest.xml when patching apktool.yml
 
    * vendor/lineage
-8ff33b2 common: Replace AppLocker from speed dexpreopt apps
-
-====================
-     11-21-2026
-====================
-
-   * frameworks/base
-ac89c1f4e core: trickystore: Prefer vendor patch prop
-ae8c892ce fixup! SystemUI: Rotate keyguard UDFPS icon with the display
-158143abf ThreeFingersSwipe: Harden gesture monitor lifecycle
-
-   * packages/apps/Launcher3
-a9339d7 Launcher3: Smooth recents layout style curves
-a9e9f77 Launcher3: Reduce per-frame cost of recents layout styles
-17b30c4 Launcher3: Do not add the stack offset to the dismiss reflow target
-307f7ba Launcher3: Fix stacked recents dismiss reflow
-4e48b92 Launcher3: Add recents layout styles (Default / Scale / Kami / iOS / OxygenOS)
-
-   * packages/resources/apps
-fee11a4 resources: Add strings for OmniJaws forecast views
-b3a74d9 resources: Add optional sub-locality string for OmniJaws
-
-   * packages/services/OmniJaws
-7a59ff1 OmniJaws: Add icons to general preferences
-e44d648 OmniJaws: Redesign icon pack picker
-04daa8b OmniJaws: Add Meteocons, MET Norway, amCharts and Fluent icon packs
-2c7de4e OmniJaws: Fill gaps in weather icon packs
-d399c1c OmniJaws: Label widget forecast days from their dates
-9d8694f OmniJaws: Drop forecast days without a prediction
-c3a5f6c OmniJaws: Redesign hourly forecast card
-e66851f OmniJaws: Redesign multi-day forecast card
-cc1f9e6 OmniJaws: Use the same background on both weather widgets
-499c792 OmniJaws: Make sub-locality optional on weather widget
-
-   * system/core
-5247f33 init: Report real vbmeta size
-c3e7fa5 init: Update safety net props
-
-   * vendor/addons
-71d9246d addons: sdk: Play click sound on switch toggles
-
-====================
-     11-20-2026
-====================
-
-   * bionic
-3ea587b custom_rom_hide: Reduce pathname-copy overhead
-a62cc8a custom_rom_hide: Sanitize webview dirty/anonymous metrics in smaps
-
-   * frameworks/base
-80ea8592a OmniJawsClient: Add air quality index scale
-51d5ab5a8 core: trickystore: Derive attestation version from the spoofed first API level
-06a3466a6 SystemUI: Fix 24-hour formats of custom clock styles
-0fba9d1a0 SystemUI: ClockStyle: Measure scrolling text where it is drawn
-560c39eb1 SystemUI: ClockStyle: Fix content bounds of scrolling text
-17ad9329f OmniJawsClient: Add air quality index
-7e8dce745 New translations (#1377)
-3eb37e19a Update Crowdin configuration file
-00920d9ce fonts: Only drop emoji caches when restore removed something
-35e5c474c fonts: Restore app emoji fonts when clearing custom emoji
-05e2bac39 SystemUI: Update long click intent for the locale tile
-10dbbc531 Abandon STOPPING process for starting user
-9e42b8c47 Revert "SystemUI: Allow disabling HWC screen decoration per device"
-0ea43cdff SystemUI: screenshot: Fix stale UI after partial screenshot
-42b44222f display: Don't update flicker refresh rate votes while display is off
-4f5723e24 Skip TelephonyManager call without telephony
-e3b45b6f3 fixd for IOException when call loadStateFromFilesystem function
-0d5050aa5 Fix NumberPicker onValueChanged triggered multiple times.
-bbce974a7 Fix ConcurrentModificationException in FreeformTaskTransitionHandler
-b3e27a3b8 Apply windowing mode to the activity moved out of an emptied PiP task
-6082b84e9 Give returning options to the same-process activity below
-06d984a55 SystemUI: Drop notification blur for shelved and hidden rows
-529ff23d5 SystemUI: Fix lingering blur after closing the locked shade
-e1d4836b6 SystemUI: Show UDFPS dim layer during more doze states
-b6f0c0cc1 SystemUI: Fit compact QS tiles to dense grids
-83b4cb9bc SystemUI: Fix notifications flickering over bouncer
-fc7e2c9a9 SystemUI: Drop notification blur regions when the stack is hidden
-555f219fc SystemUI: Fix blurred background in activatable notification view
-a275a8eba SystemUI: Fix blur surface settling before shade expansion
-c114182da SystemUI: Remove redundant fling for status bar brightness control
-e1a1fef2f SystemUI: Fix statusbar brightness control gesture conflicts
-54a480bd6 SystemUI: NetworkTraffic: Avoid requestLayout() during layout
-d71b927e5 SystemUI: NetworkTraffic: Request explicit bold weight and re-apply on config change
-a9a19faae ThreeFingersSwipe: Use gesture monitor and pilferPointers instead of per-event IPC
-f3a55bc0b PhoneWindowManager: Fix deadlock when toggling three fingers swipe / ANBI
-761f21c9c core: res: Pin private material colors to Pixel resource IDs
-77409d276 fwb: Updated Russian translation
-9bef71791 base: Add priv-app permissions allowing Settings update emoji/fonts
-b1581e514 SystemUI: NetworkTraffic: Fix sampling bugs and share one monitor
-c8532e419 fixup! SystemUI: Add ability to toggle bluetooth battery level [1/2]
-49dc6d7b8 GamePropsSpoof: Fix static final Build field writes
-d544f9315 SystemUI: Limit wake-and-unlock doze finish to pulse done and add tests
-406644531 SystemUI: Keep the display on when a biometric unlock ends a pulse
-70fca451f SystemUI: Harden per-palette Monet factor handling
-0d9654bc1 Monet: Add per-palette chroma and tone controls [2/3]
-d3a6d90b3 androidfw: Let app packages shadow the reserved LineageSDK package ID
-283bbbe72 UiModeManagerService: Gate battery saver dark theme on a setting
-190ba4c2e WindowManager/Shell: fix bubbles-user-model error
-cb0273b3c BubbleTransitions: Fix NPE
-2941b79c0 SystemUI: fix an upstream use-after-free bug in PipTouchHandler
-d828ef370 wm: ActivityTaskSupervisor: don't start a detached activity in realStart
-cae7290ff SystemUI: TunerServiceImpl: Make listening uris map thread safe
-f6bc7d117 SystemUI: Improve performance for shade colors customization
-e58ac78ba SystemUI: Fix leak in setNotificationPanelHeaderBackground
-7473fb06d SystemUI: Allow disabling HWC screen decoration per device
-632cd8730 base: Kill SystemUI from system_server on restart and coalesce requests
-aec2d47b3 base: Fix SIM2 ringtone resolving to SIM1 ringtone
-139710787 core: trickystore: Align re-signed hardware leaf identity with the spoofed process
-837e3c6cd core: pif: Always derive DEVICE_INITIAL_SDK_INT for the Build field
-8c788b7f6 core: trickystore: Fix security patch level fallback
-f0065f7f3 core: pif: Keep spoofed security patch consistent
-7b0448d0e core: trickystore: Re-issue AKI on leaf re-sign, gate GENERATE on keybox
-cbc67c5eb core: trickystore: Optimize RSA certificate signing using CRT parameters
-e095281c9 core: trickystore: Cache module hash and KeyMint version probes
-3ec0fe845 core: pif: Keep the numeric release when the fingerprint says CANARY
-8d4fe9778 core: pif: Fix inconsistent first-API-level props
-35b7ea873 core: trickystore: Derive attestation version from spoofed first API level
-14447a3cb core: trickystore: Emit legacy Keymaster encoding when HAL version is unknown
-64d770656 core: trickystore: Harden software-attestation eligibility and leaf serial
-673fb5369 core: trickystore: Fix spoof on binder chain probe
-5a158c06d core: trickystore: Replace zeroed boot key with generated key
-a28cf95eb core: trickyStore: Improve keybox parsing and patch validation
-bdd00ea02 core: trickystore: Align attestation version with KeyMint HAL
-68c847ec9 core: trickystore: Do not keep vbmeta digest empty
-6136e2029 core: trickystore: Add MODULE_HASH support for KeyMint v4+ attestation
-6f2fed1a4 core: trickystore: Fall back to software keybox when hardware attestation fails
-86bd37599 core: trickystore: Preserve TEE-measured RootOfTrust when re-signing
-afc02eff5 core: trickystore: Improve keybox loading and attestation reliability
-16b44fabf SystemUI: Add glass and tinted shade color styles
-4315f2641 core: Update shade panel colors
-d802dc122 graphics: handle hardware bitmaps in createScaledAshmemBitmap
-59fcc5382 SystemUI: Fix and harden QS header image providers
-383b7ca95 fonts: Harden user-supplied emoji font handling
-b57614f26 fonts: Add user-supplied system emoji font
-edd100a94 core: fonts: Drop double weight adjustment
-b18b5dec0 base: Keep selected font in apps that bundle or download Google Sans
-4af39677b base: fonts: fix null application NPE and TextView typeface reset
-34d7d3da6 base: Do not override lockscreen clock with custom font
-
-   * frameworks/libs/systemui
-f74e6a0 iconloaderlib: Don't crash on stale themed icon resource IDs
-
-   * hardware/lineage/compat
-d590207 compat: Add libssl-v33
-
-   * packages/apps/Launcher3
-c22c1ce Launcher3: Rebuild themed icon map when assets change
-
-   * packages/apps/crDroidSettings
-a76d75d crdroid: Lay out browsed clock previews like the main preview
-b55d916 crdroid: Fix 24-hour formats of custom clock styles
-43025a7 crdroid: support: Don't stack support reminders
-
-   * packages/resources/apps
-27dfb6b resources: Add India AQI levels for OmniJaws
-8d0d277 resources: Add strings for OmniJaws air quality
-
-   * packages/services/OmniJaws
-7fd7e3b OmniJaws: Ammend AQI scale for India
-6ecc2cb OmniJaws: Add air quality index
-49ffe7a OmniJaws: Show sub-locality when available
-
-   * vendor/addons
-e82f5c6f addons: fonts: Add missing HarmonyOS Sans weight aliases
-7f215de1 addons: fonts: Fix IBM Plex Sans weights
-6bd3e787 addons: fonts: Fix NothingDot alias targets
-148d7ef0 addons: FontSansSerif: Drop undefined sans-serif-regular family
-d5cac0ae addons: fonts: Define google-sans-flex-medium alias
-422483a9 addons: sdk: Use system strings for cancel and ok
-
-====================
-     11-19-2026
-====================
-
-   * frameworks/av
-d1cf5ab libmedia: Search odm/etc/camera for media profiles
-37baa50 MediaCodec: Fix mReplyID null assertion crash in postPendingRepliesAndDeferredMessages
-
-   * frameworks/native
-c5f9e4d3 installd: Add call to remove replaced emoji fonts
-
-   * lineage-sdk
-f105795 lineage-sdk: Harden LineageHardwareManager against HAL errors
-0efeede lineage-sdk: LiveDisplay: Don't let HAL failures crash system_server
-2c10044 NotificationLights: Allow overriding for all apps [1/2]
-bf39d75 sdk: Add customization for double tap recents key [1/3]
-1c393b5 lineage-sdk: Allow to customize bottom corner swipe up action [3/4]
-dd7fe3b Add three fingers swipe actions [1/3]
-ca0364f Add On-The-Go Mode to power menu constants
-df9defa Add restart SystemUI in Advanced Reboot [2/2]
-992f2f7 Add toggle to allow advanced restart on secured lockscreen[1/2]
-8f7ab52 Battery light: 100% charged level (3/3)
-035f8ef Set long press on back default to kill app
-dad4470 Add more device key actions
-d38566e sdk: SelfRemovingPreference: set visibility at early stage
-04bac51 sdk: remove app from recents after kill
-d829c47 ChargingControl: Prevent crash against null provider
-316be8d ChargingControl: Show notification if device is charging
-fed778f Fix settings pref switch for multi-user
-5cf07c0 Properly set default value for switch pref
-9b9d78d Allow value to hide the clock
-8f6663e Allow value 3 for status bar quick pull down
-0b58344 Remove setting loading for FORCE_SHOW_NAVBAR
-549de8f Bring our icon
-3a51ca9 Try loading default setting value for switch
-51011d8 Set summary automatically if required
-2b63fd6 Enable advanced reboot by default
-7af9b10 Do not prevent boot on database downgrade
-eaf9124 Kill trust interface hint on first boot
-27d537b Disable by livedisplay by default
-abb646f Ship as crDroid based on LOS
-
-   * packages/apps/LineageParts
-e10f2f8 LineageParts: Updated Russian translation
-35583b1 Disable unused components
-50f923a DisplayRotation: fix lockscreen rotation hidden on portrait
-35f7bc4 LineageParts: Do not restore keydisabler state at boot
-770f8b7 Kill redundant search fun party
-ee13d57 Make trust interface less boring
-0fee01b Add initial crDroid stats support
-2005816 stats: Mod version switched to crdroid version
-31a75aa Ship as crDroid based on LOS
-
-   * packages/apps/Settings
-3c98728 Settings: reset_network: Lift reset button to the top and enable scrolling
-bc06d93 Settings: Updated Russian translation
-d3db7d5 Settings: network: scan: share pending legacy network query
-a81c3a7 Settings: Add missing adaptive connectivity icon
-f10dfe5 Settings: AppDataUsage: Fix NPE when package name is null
-9d6ba50 Settings: Add permissions to update emoji/fonts
-83a3856 Settings: Add service for PIF auto-refresh
-44161f2 Settings: Add service and receiver for keybox reminder
-3131496 Settings: Add battery saver dark theme toggle to dark theme screen
-0fbba49 Settings: Export an activity for private DNS settings
-0542d6c Settings: Allow disabling private DNS for VPN [2/2]
-a17d288 Settings: only lock dark theme controls when battery saver forces it
-53675d8 don't enable "send device name" option by default for new Wi-Fi networks
-30fa9d9 add per-connection Wi-Fi MAC address randomization option
-bab96e0 Settings: Fix per-SIM ringtone availability with eSIM / empty slots
-7f90359 Settings: gestures: Restart current IME on IME space toggle
-6ec4f39 Settings: gestures: Wire IME space toggle to ImeNavBarSpaceOverlay
-36aec65 Settings: Forcefully enable Hotspot Speed setting
-8d9b5c1 colors: Introduce Reality display engine [2/2]
-5c2700c Settings: Fix color state for auto-confirm PIN checkbox
-f1857ad Settings: Update illustrations from Canary
-9478c08 Settings: Add build maintainer preference
-b2b6c55 Settings: Tint icons in VolumeSliderPreference
-d20ea1a Settings: Fix resource not found issue in notification settings
-bb0935e Settings: Add Settings icon background customization
-f2ddc13 Settings: Allow choosing a custom vibration pattern [3/3]
-5c18353 Settings: Add vibration patterns from OOS [3/3]
-6ad990b Settings: Phone ringtone setting for Multi SIM device [2/3]
-bc27cb1 Settings: Update FaceEnroll ActivityDirector and Confirmation
-b693ad7 Settings: Create face confirmation activity
-b2da95e Settings: Create a ActivityDirector to optionally use SettingsGoogleFutureFaceEnroll
-74d5444 Settings: Fix crash with face lock preference for limited access users
-e07a98c Settings: Import expressive face unlock lottie
-0e21041 Add Face Unlock with ParanoidSense
-b4fb002 Settings: Set proper initial value for multi media focus
-020ff3e Settings: Adding multi-media focus support
-31e9eac AppVolumeSlice: Allow querying icon of apps installed by any user
-a3455f3 Settings: support per-app volume [3/3]
-cda44c1 Settings: Hide headsup toggle
-2b16635 Settings: Add activity for cutout force full screen
-5c645f4 Allow tuning ambient display with sensors [3/3]
-7953d57 Fix long click intent for Smart Pixels tile [2/2]
-0fa118f Settings: Add permission to hold wake lock
-236b334 Settings: Hide force full screen settings
-55f5e24 Settings: Allow dismissing suggestions
-e28cfb0 Settings: Hide back haptics setting if not supported
-f909f26 Introduce `Force LTE_CA` override on per subscription basis [3/3]
-5e37388 Settings: Allow to quickly open Running Services from meminfo view
-9f3cac7 Settings: Move to new navbar inverse layout settings
-eb15b68 Settings: Hide extra settings when navigaton mode not enabled
-04af828 Settings: Fix inconsistent settings for taskbar on tablet
-058c069 Settings: Suggest restarting SystemUI on taskbar toggle
-8cfa58c Settings: Allow hiding navigation ime bar [2/4]
-e02a73f Settings: Implement 3-btn-nav layout settings [3b/3]
-64c360b Settings: Prompt SystemUI restart on toggling navbar
-6ab5861 Settings: Disable navigation modes if navbar is disabled
-e8e0e47 Settings: Keep page search enabled for legacy navigation customization
-c6417bc Settings: Do not hide navigation modes
-7daf76a Revert "Settings: Only show gesture navigation if device has a software nav bar"
-b76e1e8 Settings: Add toggle for navbar visibility
-10187c2 Settings: Move swipe actions to gesture navigation settings
-6afa62e Settings: Move in navbar styles
-6506282 Settings: Add taskbar toggle
-14cabbc Settings: Pull navigation mode settings out
-b6fcb44 Settings: Move in settings for 3-button navbar
-212cc58 Settings: Disable Navbar radius customization if hint disabled
-2476f3c Settings: Allow changing the height of gesture navbar [3/3]
-a798057 Optional haptic feedback on back gesture [2/2]
-29d8290 Allow to hide arrow for back gesture [2/2]
-979f31e Settings: Change back gesture height intervals
-3a1ccb1 Allow changing back gesture height [2/2]
-ff28de8 Allow changing the length of gesture navbar [3/3]
-32ec117 Settings: Enable glanceble hub for all
-ab98bc8 fixup! Settings: Expose radio info (*#*#4636#*#*)
-41089db fixup! Settings: Expose radio info (*#*#4636#*#*)
-6d01bec Settings: Hide radio info if device don't support voice
-075e3c6 Settings: Expose radio info (*#*#4636#*#*)
-abb5c4b Settings: Address a memory leak
-cf4290c Settings: Fix incorrect sort
-0e74cf8 Settings: Fix slice data illegal state in credentials
-c017b1d Settings: Fix upstream NPE crash in UserAspectRatioDetails.launchApplication()
-345f702 Settings: Use ActionPrimaryButton style for face buttons
-6151a61 Add support for manually installed google sound picker
-790ea47 RunningServices: Remove DeveloperOptionAwareMixin interface
-2158cd8 Settings: Prevent IllegalArgumentException in storage settings
-eb11153 Settings: Use List Preference for Zen mode settings
-4c08ef4 Settings: Use List Preference for Dock speaker plays and Emergency tone
-f41d4dc Settings: Add icon for WEP in wifi network settings
-8b03afa Open app when clicking on icon in App Info
-9582cf4 WiFi: Remove country code checking.
-31a7570 Settings: Fix regulatory info availability check
-ab798e7 ChooseLockPassword: Decrease minimum pin length for auto confirm
-9c66ca2 FaceEnroll: Fix circle camera view background color
-3049046 Settings: Improve code for time spent in app
-46f05b5 Settings: Make all user apps cloneable
-c8e5112 Refactor AppPicker page to adopt Settings main theme
-0694a52 Settings: Avoid enforcing weird backgrounds
-5f24888 AppInfo: Add time spent in app from Wellbeing
-b6ff88b Settings: OverlayCategoryPreferenceController: Sort overlays by name
-
-   * packages/apps/Updater
-d5c7e53 Updater: Fix malformed ga-IE date strings
-
-   * packages/apps/crDroidSettings
-a456888 crdroid: Apply lock clock font without restarting SystemUI
-d863520 crdroid: Add apply feedback to custom clock style screens
-48fe760 crdroid: Sync clock preview with clock applied from browser
-82056ba crdroid: Keep clock picker Apply button on screen
-a740d67 crdroid: Disable smartspace toggle while a custom clock style is enabled
-63b4025 crdroid: Toggle smartspace and lockscreen weather without restarting SystemUI
-66212aa crdroid: Let the system emoji restore app fonts
-fd309bd crdroid: Add dynamic size switch for custom clock styles
-e756a96 crdroid: Apply custom clock style without restarting SystemUI
-2efbcaa crdroid: Add custom gradient angle customization
-
-   * vendor/addons
-f27e1a4a addons: Remove Hide clock and smartspace overlays
-
-====================
-     11-18-2026
-====================
-
-   * bootable/recovery
-ab2d00d recovery: Allow user fomatting with f2fs if supported
-97efe8a recovery: Modernize menu with Material 3 segmented cards
-4f13dde recovery: Match back arrow hitbox to its drawn position
-0d79f28 recovery: Do not format /cache and /metadata with data_fstype
-7d00528 recovery: Fix potential integer overflow when passing payload offset
-7d6902d recovery_ui: Coalesce progress bar redraws
-32da59b minui: Stop compositing directly into the framebuffer
-f9220ac allowing spl downgrade by default
-b4c4f36 recovery: Add support for AIDL bootcontrol HAL in slot switch option
-7e2d27f recovery: Do not print switch slot info without actually switching a slot
-bacffc9 recovery: rewrite slot switch logic using bootcontrol APIs
-6e53c49 recovery: add support for changing slots
-436276f recovery: Show crdroid display version in recovery
-f20be26 install: Do not check ro.build.tags on user builds
-2695cd1 install: Keep all spaces in "ui_print"
-35f4f01 recovery: Always consider builds to be debuggable
-7fe0194 recovery: Skip verifying packages altogether
-9a9c48d Revert "recovery: New install/progress animation"
-3ef9013 recovery: rebrand to crDroid
-73f9819 recovery: Make recovery usable on user builds
-5b02b06 recovery: allow formatting & mounting system on user builds
-
-   * device/qcom/sepolicy-legacy-um
-0dc292a sepolicy: Label SEC NFC device & HAL
-
-   * frameworks/native
-8758744a CompositionEngine: Drop stale render of flattened single-layer sets
-
-   * packages/apps/LMOFreeform
-5fd1cce New translations (#39)
-
-   * packages/apps/Launcher3
-6d71654 Revert "Launcher3: Harden widget picker theme against stale theme IDs"
-
-   * packages/apps/LineageParts
-95afa90 DisplayRotation: Honor config_allowAllRotations
-7da97fd LineageParts: Only accept NFC profile switches from the NFC stack
-
-   * packages/apps/crDroidSettings
-dab2f3c New Crowdin updates (#1359)
-
-   * packages/resources/apps
-bd3484f New Crowdin updates (#16)
-
-   * packages/services/OmniJaws
-5a4d135 OmniJaws: Make reverse geocoding more reliable
-2393ae5 OmniJaws: Use XML extendedFindNearby for reverse geocoding
-
-====================
-     11-17-2026
-====================
-
-   * bionic
-e08cf35 custom_rom_hide: Drop whole smaps blocks for blocked ROM mappings
-
-   * hardware/qcom-caf/sm8450-6.6/display/hal
-55e10a79 sdm: Preserve global PA across STC mode updates
-
-   * hardware/qcom-caf/sm8550/display
-5f9e226c sdm: Preserve global PA across STC mode updates
-
-   * hardware/qcom-caf/sm8650/display
-f6f7c323 sdm: Preserve global PA across STC mode updates
-
-   * packages/apps/Aperture
-479b2f3 Aperture: Don't update the gallery button while recording a video
-
-   * packages/apps/Launcher3
-0be34a1 Launcher3: Optimize folder and popup blur
-
-   * packages/apps/Updater
-172e277 Updater: Move update_engine perf mode IPC off the main thread
-
-   * packages/services/OmniJaws
-f5410ee OmniJaws: Show snow near freezing and use API dates for Open-Meteo
-
-   * vendor/addons
-eea42fd4 addons: Convert launcher themed icons to RRO overlay
-
-====================
-     11-16-2026
-====================
-
-   * bionic
-128126a custom_rom_hide: Harden post-syscall pathname spoofing against concurrent unmap
-b42346e custom_rom_hide: Avoid dereferencing caller pathnames in custom ROM hide filters
-
-   * frameworks/libs/systemui
-4572902 iconloaderlib: Support for bitmap drawable icons
-
-   * lineage-sdk
-a891029 Automatic translation import
-
-   * packages/apps/Aperture
-b00f17a Automatic translation import
-
-   * packages/apps/AudioFX
-f224efe Automatic translation import
-
-   * packages/apps/Camelot
-c31642e Automatic translation import
-
-   * packages/apps/Canvas
-51956b5 Automatic translation import
-
-   * packages/apps/Car/Settings
-257aa5cf Automatic translation import
-
-   * packages/apps/Catapult
-d6449fb Automatic translation import
-
-   * packages/apps/Contacts
-8d682447 Automatic translation import
-
-   * packages/apps/DeskClock
-dc237b5 Automatic translation import
-
-   * packages/apps/FMRadio
-80cc110 Automatic translation import
-
-   * packages/apps/FlipFlap
-0bb9a43 Automatic translation import
-
-   * packages/apps/Jelly
-64db904 Automatic translation import
-
-   * packages/apps/Launcher3
-cecb52c Launcher3: Fix icon-pack support for recents/splash icon
-ef9f156 Launcher3: Wire icon-pack support into app open/close transition animations
-c1d42bf Launcher3: Add ability to use SecondaryDisplayLauncher as AppDrawer-only
-
-   * packages/apps/LineageParts
-0a8c3bd Automatic translation import
-
-   * packages/apps/Profiles
-ccdf31e Automatic translation import
-
-   * packages/apps/Recorder
-04edbaa Automatic translation import
-
-   * packages/apps/TvSettings
-03bda3d TvSettings: Add advanced restart options
-6c2ba22 Automatic translation import
-
-   * packages/apps/Twelve
-bc89c9e Twelve: Ignore media button events unless we have a resumption playlist
-3e4aad9 Automatic translation import
-
-   * packages/apps/crDroidSettings
-59e784d crdroid: Move "Browse All Clocks" to strings
-
-   * packages/providers/DownloadProvider
-9d71ba7 Automatic translation import
-
-   * vendor/addons
-b6da0c93 addons: Update themed icons
-
-   * vendor/crowdin
-0404f546 Automatic translation import
-
-   * vendor/qcom/opensource/commonsys/fm
-a60154d Automatic translation import
-
-====================
-     11-15-2026
-====================
-
-   * android
-84760d7 Merge 'lineage-24.0' into 17.0
-913c6ba manifest: Track hardware/qcom-caf/sm8850/audio/mcs
-
-   * bootable/recovery
-08054cf recovery: Only mark touch as calibrated when valid bounds are read
-51d0ea6 recovery_ui: Count item spacing when fitting menu items
-
-   * device/qcom/sepolicy_vndr/legacy-um
-c769fb7e sdm845: Label SDM710 devfreq nodes
-cfedeebf sdm845: Label SDM710 wakeup nodes
-77edaef7 sdm845: Label SDM710 lpass nodes
-1dd8946c sdm845: Label SDM710 gralloc/vulkan HALs
-eb66522f sdm845: Label eMMC nodes
-f991fcf7 sepolicy_vndr: Use non-legacy sdm845 policy for sdm710
-
-   * device/qcom/sepolicy_vndr/sm8450
-5bf4b52b sepolicy_vndr: init boot and pvmfw partition support
-
-   * hardware/qcom-caf/sm8250/audio
-851202ac hal: Add support for sdm710
-
-   * hardware/qcom-caf/sm8250/display
-1062b67b composer: Resize the framebuffer on legacy config changes too
-f0e1204c composer: Report each pluggable display config as its own group
-9ced216e composer: Call SetFrameBufferConfig in SubmitDisplayConfig
-0dc3974e composer: cache config requested by client for SubmitDisplayConfig
-
-   * hardware/qcom-caf/sm8450-6.6/display/hal
-092b982a composer: Report each pluggable display config as its own group
-
-   * hardware/qcom-caf/sm8850/audio/mcs
-bf321ce mcs: Convert makefile to blueprint
-9b5e269 Add .gitupstream file
-
-   * lineage-sdk
-bbe6e91 lineage-sdk: Enforce live display permission for setPictureAdjustment
-
-   * packages/apps/Canvas
-4d0ef79 Canvas: Add more filter presets
-9b70dc8 Canvas: Add saturation, warmth and tint adjustments
-52fa439 Canvas: Add a browsable history
-3059eab Canvas: Add mirroring to the rotation screen
-21fca54 Canvas: Drop unused functions
-
-   * packages/apps/crDroidSettings
-db71123 crdroid: Rederive intial SDK when fetching fingerprint
-95d14d8 crdroid: Move options above active configuration in PIF screen
-86a04b3 crdroid: Add click sound and ripple for compose switches in spoofing UI
-0bd9054 crdroid: Allow user setting check interface in pif and tricky store
-7b56e76 crdroid: Allow setting no. of days for expiry reminder in tricky store
-
-   * vendor/addons
-6752f1eb addons: Include google-sans-flex font config
-
-====================
-     11-14-2026
-====================
-
-   * external/chromium-webview/prebuilt/arm
-1c11dff Update Chromium Webview arm to 157.0.8103.78
-
-   * external/chromium-webview/prebuilt/arm64
-c6efd19 Update Chromium Webview arm64 to 157.0.8103.78
-
-   * external/chromium-webview/prebuilt/x86
-35395eb Update Chromium Webview x86 to 157.0.8103.78
-
-   * external/chromium-webview/prebuilt/x86_64
-a63f54a Update Chromium Webview x86_64 to 157.0.8103.78
-
-   * hardware/lineage/interfaces
-4f6225d vibrator: aidl-legacy: Don't advertise CAP_ON_CALLBACK
-
-   * packages/apps/Dialer
-e8d678b5 Dialer: Updated Russian translation
-
-   * packages/apps/crDroidSettings
-d304e6d crdroid: Align gradient color for clock with other elements
-c2b2e5c crdroid: Fix custom gradient preview in clock chip picker
-84e6f50 crdroid: Fix preference key for dynamic bar
-105cbd2 crdroid: Add transparent mask clock mode for gradient chip [2/2]
-0cf5d71 crdroid: Add support custom color for clock chip [2/2]
-
-   * packages/resources/devicesettings
-d0e2ca1 Fix Russian translation
-
-   * packages/services/Telephony
-f641f3e9 Fix Russian translation
+57bf619 lineage: products: Default Cuttlefish TV to English (US)
+64b1893 lineage: products: Keep Cuttlefish's ATV client id on its TV
+d5aded8 lineage: products: Point Cuttlefish TV at its 64-bit-only product
 
