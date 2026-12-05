@@ -14,7 +14,7 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Validate JSON + changelog
+      - name: Validate commits, JSON + changelog
         uses: actions/github-script@v8
         with:
           script: |
@@ -35,7 +35,7 @@ jobs:
             const BUILD_TYPES = ['Testing', 'Alpha', 'Beta', 'Weekly', 'Monthly'];
             const OPTIONAL_URLS = ['gapps', 'firmware', 'modem', 'bootloader', 'recovery', 'paypal', 'telegram'];
 
-            // ---- result tracking: file -> [{name, status: pass|fail|skip, msg}] ----
+            // ---- result tracking: file -> [{name, status: pass|fail|warn|skip, msg}] ----
             const results = {};
             const rec = (file, name, status, msg = '') => (results[file] ||= []).push({ name, status, msg });
             const check = (file, name, ok, msg) => rec(file, name, ok ? 'pass' : 'fail', ok ? '' : msg);
@@ -102,9 +102,29 @@ jobs:
               return true;
             });
 
-            if (jsonFiles.length === 0 && changelogFiles.length === 0 && badFiles.length === 0) {
-              core.info('No device .json or changelog in this PR, nothing to validate.');
-              return;
+            // ---- commit checks (always run, even if file validation is skipped) ----
+            const commits = await github.paginate(github.rest.pulls.listCommits, {
+              owner, repo, pull_number: pr.number, per_page: 100,
+            });
+            // listCommits stops at 250, the PR payload has the real total
+            const commitCount = Math.max(pr.commits || 0, commits.length);
+            const singleCommit = commitCount === 1;
+            check('PR', 'Single commit', singleCommit,
+              `PR has ${commitCount} commits, only 1 is allowed. Squash them (see below).`);
+
+            // Commits created on github.com (upload, web editor, "Update branch") are committed by "web-flow"
+            const webCommits = commits.filter(c =>
+              c.committer?.login === 'web-flow' ||
+              (c.commit.committer?.name === 'GitHub' && c.commit.committer?.email === 'noreply@github.com'));
+            if (webCommits.length > 0) {
+              const list = webCommits.slice(0, 5).map(c => `\`${c.sha.slice(0, 7)}\``).join(', ') +
+                (webCommits.length > 5 ? ', …' : '');
+              const uploaded = webCommits.some(c => /^Add files via upload/i.test(c.commit.message));
+              rec('PR', 'Commit method', 'warn',
+                `${uploaded ? 'Files were uploaded' : 'Commit(s) were created'} via GitHub web (${list}). ` +
+                'Please change this practice and submit files using git on the command line (see below).');
+            } else {
+              rec('PR', 'Commit method', 'pass');
             }
 
             if (badFiles.length > 0) {
@@ -223,9 +243,9 @@ jobs:
             } // end of validation (no bad files)
 
             // ---- build report ----
-            const icon = { pass: '✅', fail: '❌', skip: '⏭️' };
+            const icon = { pass: '✅', fail: '❌', warn: '⚠️', skip: '⏭️' };
             const esc = (s) => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
-            let total = { pass: 0, fail: 0, skip: 0 };
+            let total = { pass: 0, fail: 0, warn: 0, skip: 0 };
             for (const list of Object.values(results)) for (const r of list) total[r.status]++;
             const failed = total.fail > 0;
 
@@ -238,24 +258,73 @@ jobs:
               const label = base(file) + (entryMatch ? ` [${entryMatch[1]}]` : '');
               (devices[key] ||= []).push(...list.map(r => ({ ...r, file: label })));
             }
-            const deviceNames = Object.keys(devices).sort();
-            const deviceFailed = (k) => devices[k].some(r => r.status === 'fail');
+            // 'PR' holds PR-wide checks: listed first, not counted as a device
+            const deviceNames = Object.keys(devices).filter(k => k !== 'PR').sort();
+            const sections = ['PR', ...deviceNames].filter(k => devices[k]);
+            const statusIcon = (k) =>
+              icon[['fail', 'warn'].find(s => devices[k].some(r => r.status === s)) || 'pass'];
 
-            let body = `${MARKER}\n### ${failed ? '❌ PR validation failed' : '✅ PR validation passed'}\n\n`;
-            body += `**${deviceNames.length}** device(s) · **${total.pass}** passed · **${total.fail}** failed · **${total.skip}** skipped\n\n`;
+            const title = failed ? '❌ PR validation failed'
+              : total.warn > 0 ? '⚠️ PR validation passed with warnings'
+              : '✅ PR validation passed';
+            let body = `${MARKER}\n### ${title}\n\n`;
+            body += `**${deviceNames.length}** device(s) · **${total.pass}** passed · **${total.fail}** failed · **${total.warn}** warning(s) · **${total.skip}** skipped\n\n`;
             if (deviceNames.length > 1) {
-              body += deviceNames.map(k => `- ${deviceFailed(k) ? '❌' : '✅'} \`${base(k)}\``).join('\n') + '\n\n';
+              body += deviceNames.map(k => `- ${statusIcon(k)} \`${base(k)}\``).join('\n') + '\n\n';
             }
-            const order = { fail: 0, pass: 1, skip: 2 };
-            for (const k of deviceNames) {
-              body += `#### ${deviceFailed(k) ? '❌' : '✅'} ${base(k)}\n\n| File | Check | Result | Details |\n|---|---|---|---|\n`;
-              // failures first, then passes, then skips (stable within each group)
+            const order = { fail: 0, warn: 1, pass: 2, skip: 3 };
+            for (const k of sections) {
+              body += `#### ${statusIcon(k)} ${base(k)}\n\n| File | Check | Result | Details |\n|---|---|---|---|\n`;
+              // failures first, then warnings, passes, skips (stable within each group)
               const rows = devices[k].map((r, i) => ({ r, i })).sort((a, b) => order[a.r.status] - order[b.r.status] || a.i - b.i);
               for (const { r } of rows) {
                 body += `| \`${esc(r.file)}\` | ${esc(r.name)} | ${icon[r.status]} | ${esc(r.msg)} |\n`;
               }
               body += '\n';
             }
+            // ---- how to fix commit problems ----
+            if (!singleCommit || webCommits.length > 0) {
+              // Branch names are user input: only print them if they are safe to paste into a shell
+              const safe = (s, fallback) => (/^[\w.\/-]+$/.test(s) ? s : fallback);
+              const headRef = safe(pr.head.ref, '<your-branch>');
+              // head.repo is the contributor's fork, so "origin" is the fork and "upstream" is this repo
+              const upstream = `https://github.com/${owner}/${repo}.git`;
+              const cmds = [
+                '# no local copy yet? clone your fork:',
+                `git clone ${pr.head.repo.clone_url}`,
+                `cd ${pr.head.repo.name}`,
+                '',
+              ];
+              if (!singleCommit) {
+                cmds.push(
+                  '# get the latest state of your PR branch (including commits made on GitHub web)',
+                  'git fetch origin',
+                  `git checkout ${headRef}`,
+                  `git pull --ff-only origin ${headRef}`,
+                  '',
+                  '# squash all PR commits into one and update your fork (the PR updates itself)',
+                  `git fetch ${upstream} ${branch}`,
+                  'git reset --soft $(git merge-base FETCH_HEAD HEAD)',
+                  'git commit -m "<codename>: update to <version>"',
+                  `git push --force-with-lease origin ${headRef}`,
+                );
+              } else {
+                cmds.push(
+                  '# for your next update: start a new branch from the latest upstream code',
+                  `git fetch ${upstream} ${branch}`,
+                  'git checkout -b <new-branch> FETCH_HEAD',
+                  '',
+                  '# edit both files, then commit them together',
+                  'git add <codename>.json <codename>_changelog.txt',
+                  'git commit -m "<codename>: update to <version>"',
+                  'git push -u origin <new-branch>',
+                  `# then open a pull request from <new-branch> to ${branch}`,
+                );
+              }
+              const heading = singleCommit ? 'How to submit using git' : 'How to squash into one commit';
+              body += `#### ${heading}\n\n\`\`\`bash\n${cmds.join('\n')}\n\`\`\`\n\n`;
+            }
+
             body += `_Target branch: \`${branch}\` · commit \`${pr.head.sha.slice(0, 7)}\`_`;
 
             // ---- submit as a PR review ----
