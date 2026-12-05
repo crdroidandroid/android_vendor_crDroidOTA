@@ -57,6 +57,9 @@ jobs:
               try { const u = new URL(s); return u.protocol === 'http:' || u.protocol === 'https:'; }
               catch { return false; }
             };
+            // Official crDroid channel, also matching variants in case, http, www and trailing slash
+            const isOfficialTelegram = (s) =>
+              /^https?:\/\/(www\.)?(t|telegram)\.me\/crdroidandroid\/?([?#].*)?$/i.test(s);
             const isEmpty = (v) => v === undefined || v === null || v === '';
 
             async function repoExists(url, expectedOwner) {
@@ -222,6 +225,9 @@ jobs:
 
                 for (const k of OPTIONAL_URLS) {
                   if (isEmpty(o[k])) rec(tag, k, 'skip', 'Empty (allowed).');
+                  else if (k === 'telegram' && isOfficialTelegram(o[k])) {
+                    c(k, false, 'Must not be the official `https://t.me/crDroidAndroid` link. Use a different link or leave it empty.');
+                  }
                   else c(k, isUrl(o[k]), 'Must be empty or a valid URL.');
                 }
 
