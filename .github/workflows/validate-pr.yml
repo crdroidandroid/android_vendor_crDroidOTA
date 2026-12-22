@@ -62,18 +62,26 @@ jobs:
               /^https?:\/\/(www\.)?(t|telegram)\.me\/crdroidandroid\/?([?#].*)?$/i.test(s);
             const isEmpty = (v) => v === undefined || v === null || v === '';
 
+            // Accepts a plain repo URL or one pointing to a branch (/tree/<branch>); the branch must exist too
             async function repoExists(url, expectedOwner) {
-              const m = /^https:\/\/github\.com\/([^\/\s]+)\/([^\/\s#?]+?)(?:\.git)?\/?$/.exec(url);
-              if (!m) return { ok: false, reason: 'not a valid GitHub repository URL (expected `https://github.com/<owner>/<repo>`)' };
+              const m = /^https:\/\/github\.com\/([^\/\s]+)\/([^\/\s#?]+?)(?:\.git)?(?:\/tree\/([^\s#?]+?))?\/?$/.exec(url);
+              if (!m) return { ok: false, reason: 'not a valid GitHub repository URL (expected `https://github.com/<owner>/<repo>` or `https://github.com/<owner>/<repo>/tree/<branch>`)' };
               if (expectedOwner && m[1].toLowerCase() !== expectedOwner.toLowerCase()) {
                 return { ok: false, reason: `repository must belong to the \`${expectedOwner}\` organization (got \`${m[1]}\`)` };
               }
               try {
                 await github.rest.repos.get({ owner: m[1], repo: m[2] });
-                return { ok: true };
               } catch (e) {
                 if (e.status === 404) return { ok: false, reason: `repository \`${m[1]}/${m[2]}\` does not exist` };
                 return { ok: false, reason: `could not verify repository (HTTP ${e.status})` };
+              }
+              if (!m[3]) return { ok: true };
+              try {
+                await github.rest.repos.getBranch({ owner: m[1], repo: m[2], branch: decodeURIComponent(m[3]) });
+                return { ok: true };
+              } catch (e) {
+                if (e.status === 404) return { ok: false, reason: `branch \`${m[3]}\` does not exist in \`${m[1]}/${m[2]}\`` };
+                return { ok: false, reason: `could not verify branch \`${m[3]}\` (${e.status ? `HTTP ${e.status}` : e.message})` };
               }
             }
 
@@ -173,8 +181,8 @@ jobs:
 
                 if (typeof o !== 'object' || o === null) { c('Entry is an object', false, 'Entry must be an object.'); continue; }
 
-                c('maintainer', typeof o.maintainer === 'string' && /^[^()\s][^()]*?(\s\([^()]+\))?$/.test(o.maintainer.trim()),
-                  'Must be `Name` or `Name (nickname)`.');
+                c('maintainer', typeof o.maintainer === 'string' && /^[^()\s][^()]*(\([^()]+\))?$/.test(o.maintainer.trim()),
+                  'Must be `Name`, `Name (nickname)` or `Name(nickname)`.');
                 c('oem', typeof o.oem === 'string' && !!o.oem.trim(), 'Must be a non-empty string.');
                 c('device', typeof o.device === 'string' && !!o.device.trim() && o.device.length <= 21, 'Must be a non-empty string of at most 21 characters.');
 
